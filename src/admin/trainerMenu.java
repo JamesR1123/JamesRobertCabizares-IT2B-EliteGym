@@ -1,7 +1,9 @@
 package admin;
 
 import admin.crud.addTrainer;
+import config.ButtonDesign;
 import config.Session;
+import config.TableDesign;
 import config.config;
 import static config.config.connectDB;
 import java.awt.Color;
@@ -10,11 +12,14 @@ import elitegym.login;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import javax.swing.JButton;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
 public class trainerMenu extends javax.swing.JFrame {
-   
+    
+    private javax.swing.table.TableRowSorter<javax.swing.table.TableModel> sorter;
+    
     public trainerMenu(){
         
         if (!Session.getInstance().isLoggedIn()) {
@@ -23,6 +28,17 @@ public class trainerMenu extends javax.swing.JFrame {
         return;
     }
         initComponents();
+        
+        loadTrainers(trainertable);
+        
+        TableDesign.applyModernStyle(trainertable);
+        // Apply specific color logic to the "Status" column
+        TableDesign.statusColorByName(trainertable, "Status");
+
+        // === APPLY BUTTON DESIGN ===
+        JButton[] buttons = {jButton1, jButton2, jButton3, jButton4};
+        ButtonDesign.applyToAll(buttons);
+        
         nav1.setOpaque(true);
         nav2.setOpaque(true);
         logout.setOpaque(true);
@@ -32,9 +48,32 @@ public class trainerMenu extends javax.swing.JFrame {
         nav2.setCursor(new Cursor(Cursor.HAND_CURSOR));
         logout.setCursor(new Cursor(Cursor.HAND_CURSOR));
         
-        loadTrainers(trainertable);
-    
+        // 1. Initialize the Sorter with the table's model
+        sorter = new javax.swing.table.TableRowSorter<>(trainertable.getModel());
+        trainertable.setRowSorter(sorter);
+        
+        // 2. Add the DocumentListener to the search text field
+        jTextField1.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { search(); }
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { search(); }
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { search(); }
+
+        });
+
     }
+    
+    private void search() {
+            String text = jTextField1.getText();
+            if (text.trim().length() == 0) {
+                sorter.setRowFilter(null);
+            } else {
+                // "(?i)" makes the search case-insensitive
+                sorter.setRowFilter(javax.swing.RowFilter.regexFilter("(?i)" + text));
+            }
+        }
     
     public void loadTrainers(JTable table) {
         DefaultTableModel model = new DefaultTableModel();
@@ -119,11 +158,11 @@ public class trainerMenu extends javax.swing.JFrame {
         jScrollPane2 = new javax.swing.JScrollPane();
         trainertable = new javax.swing.JTable();
         jTextField1 = new javax.swing.JTextField();
-        jLabel9 = new javax.swing.JLabel();
         jButton1 = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
         jButton3 = new javax.swing.JButton();
         jButton4 = new javax.swing.JButton();
+        jLabel21 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -305,7 +344,7 @@ public class trainerMenu extends javax.swing.JFrame {
         jLabel15.setText("Trainer");
         jPanel1.add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, 300, -1));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 810, 60));
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 940, 60));
 
         jPanel4.setBackground(new java.awt.Color(255, 235, 150));
         jPanel4.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -321,7 +360,7 @@ public class trainerMenu extends javax.swing.JFrame {
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Ttrainer.png"))); // NOI18N
         jPanel4.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 60, 60));
 
-        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 90, 810, 120));
+        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 940, 120));
 
         jPanel3.setBackground(new java.awt.Color(255, 235, 150));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -339,17 +378,14 @@ public class trainerMenu extends javax.swing.JFrame {
         ));
         jScrollPane2.setViewportView(trainertable);
 
-        jPanel3.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 70, 790, 370));
+        jPanel3.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 80, 920, 370));
 
         jTextField1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jTextField1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 30, 200, 30));
-
-        jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
-        jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 30, -1, 20));
+        jPanel3.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 30, 260, 30));
 
         jButton1.setText("Add Trainer");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
@@ -357,23 +393,26 @@ public class trainerMenu extends javax.swing.JFrame {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 30, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 20, -1, -1));
 
-        jButton2.setText("Edit Trainer");
+        jButton2.setText("Edit");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton2ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(330, 30, -1, -1));
+        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 20, -1, -1));
 
         jButton3.setText("Delete");
-        jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 30, -1, -1));
+        jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 20, -1, -1));
 
         jButton4.setText("Refresh");
-        jPanel3.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 30, -1, -1));
+        jPanel3.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, -1, -1));
 
-        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 230, 810, 450));
+        jLabel21.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
+        jPanel3.add(jLabel21, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 30, 30, 30));
+
+        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 210, 940, 460));
 
         pack();
         setLocationRelativeTo(null);
@@ -546,12 +585,12 @@ public class trainerMenu extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
+    private javax.swing.JLabel jLabel21;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;

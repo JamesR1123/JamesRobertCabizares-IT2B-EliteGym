@@ -1,7 +1,9 @@
 package admin;
 
 import admin.crud.addMember;
+import config.ButtonDesign;
 import config.Session;
+import config.TableDesign;
 import config.config;
 import static config.config.connectDB;
 import java.awt.Color;
@@ -10,11 +12,14 @@ import elitegym.login;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import javax.swing.JButton;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
 public class memberMenu extends javax.swing.JFrame {  
-   
+    
+    private javax.swing.table.TableRowSorter<javax.swing.table.TableModel> sorter;
+    
     public memberMenu(){
         
         if (!Session.getInstance().isLoggedIn()) {
@@ -24,8 +29,16 @@ public class memberMenu extends javax.swing.JFrame {
     }
         initComponents();
         
-        config con = new config();
         loadMembers(membertable);
+        
+        TableDesign.applyModernStyle(membertable);
+        // Apply specific color logic to the "Status" column
+        TableDesign.statusColorByName(membertable, "Status");
+
+        // === APPLY BUTTON DESIGN ===
+        JButton[] buttons = {jButton1, jButton2, jButton3, jButton5};
+        ButtonDesign.applyToAll(buttons);
+        
         nav1.setOpaque(true);
         nav2.setOpaque(true);
         logout.setOpaque(true);
@@ -35,32 +48,51 @@ public class memberMenu extends javax.swing.JFrame {
         nav2.setCursor(new Cursor(Cursor.HAND_CURSOR));
         logout.setCursor(new Cursor(Cursor.HAND_CURSOR));
         
-  
-    
-    }
-    
-        public void loadMembers(JTable table) {
+        // 1. Initialize the Sorter with the table's model
+        sorter = new javax.swing.table.TableRowSorter<>(membertable.getModel());
+        membertable.setRowSorter(sorter);
 
+        // 2. Add the DocumentListener to the search text field
+        jTextField1.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { search(); }
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { search(); }
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { search(); }
+
+        });
+       
+}
+    
+    private void search() {
+            String text = jTextField1.getText();
+            if (text.trim().length() == 0) {
+                sorter.setRowFilter(null);
+            } else {
+                // "(?i)" makes the search case-insensitive
+                sorter.setRowFilter(javax.swing.RowFilter.regexFilter("(?i)" + text));
+            }
+        }
+    
+    
+      public void loadMembers(JTable table) {
     DefaultTableModel model = new DefaultTableModel();
     model.setColumnIdentifiers(new String[]{
-        "ID", "First Name", "Last Name", "Sex",
-        "Email", "Phone Number", "Birthdate", "Status"
+        "ID", "First Name", "Last Name", "Sex", "Email", "Phone Number", "Birthdate", "Status"
     });
 
-    int totalMembers = 0; // counter for total members
+    String sql = "SELECT U_id, U_firstname, U_lastname, U_gender, U_email, U_phone, U_birthdate, U_status " +
+                 "FROM tbl_accounts WHERE U_type = 'Member'";
 
-    try {
-        Connection conn = connectDB(); // your existing connection method
+    try (Connection conn = connectDB();
+         PreparedStatement pst = conn.prepareStatement(sql);
+         ResultSet rs = pst.executeQuery()) {
 
-        String sql = "SELECT U_id, U_firstname, U_lastname, U_gender, U_email, " +
-                     "U_phone, U_birthdate, U_status " +
-                     "FROM tbl_accounts WHERE U_type = 'Member'";
-
-        PreparedStatement pst = conn.prepareStatement(sql);
-        ResultSet rs = pst.executeQuery();
-
+        int totalMembers = 0;
         while (rs.next()) {
             model.addRow(new Object[]{
+                
                 rs.getInt("U_id"),
                 rs.getString("U_firstname"),
                 rs.getString("U_lastname"),
@@ -69,22 +101,16 @@ public class memberMenu extends javax.swing.JFrame {
                 rs.getString("U_phone"),
                 rs.getString("U_birthdate"),
                 rs.getString("U_status")
+                    
             });
-            totalMembers++; // increment for each member
+            totalMembers++;
         }
-
         table.setModel(model);
-
-        rs.close();
-        pst.close();
-        conn.close();
+        MEM.setText(String.valueOf(totalMembers));
 
     } catch (Exception e) {
         e.printStackTrace();
     }
-
-    // Update the MEM label with total members
-    MEM.setText(String.valueOf(totalMembers));
 }
     
    
@@ -126,6 +152,7 @@ public class memberMenu extends javax.swing.JFrame {
         jButton1 = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
         jButton3 = new javax.swing.JButton();
+        jLabel19 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         MEM = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
@@ -311,7 +338,7 @@ public class memberMenu extends javax.swing.JFrame {
         jLabel13.setText("Member");
         jPanel1.add(jLabel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, 300, -1));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 810, 60));
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 940, 60));
 
         jPanel3.setBackground(new java.awt.Color(255, 235, 150));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -329,17 +356,22 @@ public class memberMenu extends javax.swing.JFrame {
         ));
         jScrollPane2.setViewportView(membertable);
 
-        jPanel3.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 70, 790, 370));
+        jPanel3.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 80, 920, 370));
 
         jTextField1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jTextField1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 30, 200, 30));
+        jTextField1.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                jTextField1KeyReleased(evt);
+            }
+        });
+        jPanel3.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 30, 260, 30));
 
         jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
-        jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 30, -1, 20));
+        jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(702, 33, -1, 20));
 
         jButton5.setText("Refresh");
         jButton5.addActionListener(new java.awt.event.ActionListener() {
@@ -347,7 +379,7 @@ public class memberMenu extends javax.swing.JFrame {
                 jButton5ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton5, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 30, -1, -1));
+        jPanel3.add(jButton5, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, -1, -1));
 
         jButton1.setText("Add Member");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
@@ -355,15 +387,15 @@ public class memberMenu extends javax.swing.JFrame {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 30, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 20, -1, -1));
 
-        jButton2.setText("Edit Member");
+        jButton2.setText("Edit ");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton2ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(330, 30, -1, -1));
+        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 20, -1, -1));
 
         jButton3.setText("Delete");
         jButton3.addActionListener(new java.awt.event.ActionListener() {
@@ -371,25 +403,28 @@ public class memberMenu extends javax.swing.JFrame {
                 jButton3ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 30, -1, -1));
+        jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 20, -1, -1));
 
-        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 230, 810, 450));
+        jLabel19.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
+        jPanel3.add(jLabel19, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 30, 30, 30));
+
+        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 210, 940, 460));
 
         jPanel4.setBackground(new java.awt.Color(255, 235, 150));
         jPanel4.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         MEM.setFont(new java.awt.Font("Tahoma", 1, 25)); // NOI18N
         MEM.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jPanel4.add(MEM, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 60, 50, 40));
+        jPanel4.add(MEM, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 50, 50, 40));
 
         jLabel7.setText("Members");
-        jPanel4.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 30, -1, -1));
+        jPanel4.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, -1, -1));
 
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Mprofile.png"))); // NOI18N
-        jPanel4.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 60, 60));
+        jPanel4.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 40, 60, 60));
 
-        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 90, 810, 120));
+        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 940, 120));
 
         pack();
         setLocationRelativeTo(null);
@@ -494,30 +529,40 @@ public class memberMenu extends javax.swing.JFrame {
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
         loadMembers(membertable);
+        TableDesign.statusColorByName(membertable, "Status");
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        addMember add = new addMember();
-        add.setVisible(true);
+        admin.crud.addMember addFrame = new admin.crud.addMember();
+    
+        // Optional: If you want to refresh the table automatically after 
+        // closing the add window, you would ideally use a Modal Dialog.
+        addFrame.setVisible(true);
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        int row = membertable.getSelectedRow(); // get selected row
-        if (row >= 0) {
-            // fetch data from the selected row
-            String id = membertable.getValueAt(row, 0).toString();
-            String firstname = membertable.getValueAt(row, 1).toString();
-            String lastname = membertable.getValueAt(row, 2).toString();
-            String phone = membertable.getValueAt(row, 5).toString();
-            String email = membertable.getValueAt(row, 4).toString();
-            String birthdate = membertable.getValueAt(row, 6).toString();
+        // 1. Get the selected row from the VIEW (the UI)
+        int viewRow = membertable.getSelectedRow(); 
 
-            // open the editMember frame with pre-filled data
+        if (viewRow >= 0) {
+            // 2. Convert the view index to the MODEL index (the actual data)
+            // This prevents editing the wrong user when the table is filtered or sorted.
+            int modelRow = membertable.convertRowIndexToModel(viewRow);
+
+            // 3. Fetch data using the modelRow index
+            String id = membertable.getModel().getValueAt(modelRow, 0).toString();
+            String firstname = membertable.getModel().getValueAt(modelRow, 1).toString();
+            String lastname = membertable.getModel().getValueAt(modelRow, 2).toString();
+            String email = membertable.getModel().getValueAt(modelRow, 4).toString();
+            String phone = membertable.getModel().getValueAt(modelRow, 5).toString();
+            String birthdate = membertable.getModel().getValueAt(modelRow, 6).toString();
+
+            // 4. Open the editMember frame with pre-filled data
             admin.crud.editMember editFrame = new admin.crud.editMember(id, firstname, lastname, phone, email, birthdate);
             editFrame.setVisible(true);
 
         } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "Please select a row to edit.");
+            javax.swing.JOptionPane.showMessageDialog(this, "Please select a member from the table to edit.");
         }
     }//GEN-LAST:event_jButton2ActionPerformed
 
@@ -565,6 +610,11 @@ public class memberMenu extends javax.swing.JFrame {
     }
     }//GEN-LAST:event_jButton3ActionPerformed
 
+    private void jTextField1KeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextField1KeyReleased
+      
+
+    }//GEN-LAST:event_jTextField1KeyReleased
+
     
     public static void main(String args[]) {
         
@@ -608,6 +658,7 @@ public class memberMenu extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel18;
+    private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;

@@ -1,8 +1,10 @@
 package member;
 
 import admin.*;
+import config.ButtonDesign;
 import config.Services;
 import config.Session;
+import config.TableDesign;
 import config.Transactions;
 import config.config;
 import java.awt.Color;
@@ -11,11 +13,18 @@ import elitegym.login;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import javax.swing.JButton;
 import javax.swing.JOptionPane;
+import javax.swing.RowFilter;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
+import javax.swing.event.DocumentEvent;
 
 public class memberServices extends javax.swing.JFrame {
-   
+        
+        private TableRowSorter<DefaultTableModel> sorter;
+        
     public memberServices(){
         
         if (!Session.getInstance().isLoggedIn()) {
@@ -27,14 +36,20 @@ public class memberServices extends javax.swing.JFrame {
 
         initComponents();
         
-        serviceTable.setModel(new javax.swing.table.DefaultTableModel(
-        new Object [][] {},
-        new String [] {
-        "Service ID", "Trainer", "Service Name", "Description", "Duration", "Price"
-        }
-    ));
-       loadServices(); 
+        DefaultTableModel model = new DefaultTableModel();
+        model.setColumnIdentifiers(new String[]{
+            "Service ID", "Trainer", "Service Name", "Description", "Duration", "Price"
+        });
+        serviceTable.setModel(model);
         
+         loadServices(); 
+
+        // ---------------- Apply table design ----------------
+        TableDesign.applyModernStyle(serviceTable);
+        
+        ButtonDesign.applyToAll(new JButton[]{jButton1});
+        
+      
         nav1.setOpaque(true);
         nav2.setOpaque(true);
         logout.setOpaque(true);
@@ -44,6 +59,30 @@ public class memberServices extends javax.swing.JFrame {
         nav2.setCursor(new Cursor(Cursor.HAND_CURSOR));
         logout.setCursor(new Cursor(Cursor.HAND_CURSOR));
         
+        nav3.setBackground(new java.awt.Color(255, 249, 196)); // Light Yellow
+        jLabel5.setForeground(java.awt.Color.BLACK); // Dark text for contrast
+        
+        sorter = new TableRowSorter<>(model);
+        serviceTable.setRowSorter(sorter);
+        
+        servSearch.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) { filterTable(); }
+            @Override
+            public void removeUpdate(DocumentEvent e) { filterTable(); }
+            @Override
+            public void changedUpdate(DocumentEvent e) { filterTable(); }
+        });
+        
+    }
+    
+    private void filterTable() {
+        String text = servSearch.getText();
+        if (text.trim().isEmpty()) {
+            sorter.setRowFilter(null);
+        } else {
+            sorter.setRowFilter(RowFilter.regexFilter("(?i)" + text));
+        }
     }
 
    public void loadServices() {
@@ -64,10 +103,8 @@ public class memberServices extends javax.swing.JFrame {
 
         try (ResultSet rs = pst.executeQuery()) {
 
-            DefaultTableModel model = new DefaultTableModel();
-            model.setColumnIdentifiers(new String[]{
-                "Service ID", "Trainer", "Service Name", "Description", "Duration", "Price"
-            });
+            DefaultTableModel model = (DefaultTableModel) serviceTable.getModel();
+            model.setRowCount(0); // clear previous rows
 
             while (rs.next()) {
                 model.addRow(new Object[]{
@@ -129,18 +166,22 @@ public class memberServices extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         logout = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        jLabel16 = new javax.swing.JLabel();
-        jLabel20 = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         nav5 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
-        jLabel15 = new javax.swing.JLabel();
+        jLabel16 = new javax.swing.JLabel();
+        jLabel20 = new javax.swing.JLabel();
+        jLabel17 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel11 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jLabel13 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         serviceTable = new javax.swing.JTable();
         jButton1 = new javax.swing.JButton();
+        servSearch = new javax.swing.JTextField();
+        jLabel9 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -167,7 +208,7 @@ public class memberServices extends javax.swing.JFrame {
         jLabel4.setText("Dashboard");
         nav1.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav1, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 130, 170, 40));
+        jPanel2.add(nav1, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 170, 170, 40));
 
         nav2.setBackground(new java.awt.Color(30, 30, 30));
         nav2.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -187,7 +228,7 @@ public class memberServices extends javax.swing.JFrame {
         jLabel3.setText("My Transaction");
         nav2.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav2, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 270, 170, 40));
+        jPanel2.add(nav2, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 310, 170, 40));
 
         nav3.setBackground(new java.awt.Color(30, 30, 30));
         nav3.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -207,7 +248,7 @@ public class memberServices extends javax.swing.JFrame {
         jLabel5.setText("Services");
         nav3.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav3, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 200, 170, 40));
+        jPanel2.add(nav3, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 240, 170, 40));
 
         nav4.setBackground(new java.awt.Color(30, 30, 30));
         nav4.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -227,7 +268,7 @@ public class memberServices extends javax.swing.JFrame {
         jLabel6.setText("Payment");
         nav4.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav4, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 340, 170, 40));
+        jPanel2.add(nav4, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 380, 170, 40));
 
         logout.setBackground(new java.awt.Color(255, 255, 255));
         logout.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255)));
@@ -248,13 +289,6 @@ public class memberServices extends javax.swing.JFrame {
         logout.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 20, -1, -1));
 
         jPanel2.add(logout, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 630, 190, 50));
-
-        jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Dashboard.png"))); // NOI18N
-        jPanel2.add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 130, 50, 50));
-
-        jLabel20.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Services.png"))); // NOI18N
-        jPanel2.add(jLabel20, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 190, 50, 50));
 
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel12.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/dashBlogo.png"))); // NOI18N
@@ -278,10 +312,25 @@ public class memberServices extends javax.swing.JFrame {
         jLabel8.setText("Profile");
         nav5.add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav5, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 410, 170, 40));
+        jPanel2.add(nav5, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 450, 170, 40));
 
-        jLabel15.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Proofile.png"))); // NOI18N
-        jPanel2.add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 405, 50, 50));
+        jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Dashboard.png"))); // NOI18N
+        jPanel2.add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 163, 50, 50));
+
+        jLabel20.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Services.png"))); // NOI18N
+        jPanel2.add(jLabel20, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 230, 50, 50));
+
+        jLabel17.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Proofile.png"))); // NOI18N
+        jPanel2.add(jLabel17, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 443, 50, 50));
+
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Transaction.png"))); // NOI18N
+        jPanel2.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 305, 50, 50));
+
+        jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Payment.png"))); // NOI18N
+        jPanel2.add(jLabel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 375, 50, 50));
 
         getContentPane().add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -20, 230, 700));
 
@@ -291,7 +340,7 @@ public class memberServices extends javax.swing.JFrame {
         jLabel13.setText("Services");
         jPanel1.add(jLabel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, 300, -1));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 770, 60));
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 940, 60));
 
         jPanel3.setBackground(new java.awt.Color(255, 235, 150));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -309,7 +358,7 @@ public class memberServices extends javax.swing.JFrame {
         ));
         jScrollPane1.setViewportView(serviceTable);
 
-        jPanel3.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 70, 750, 520));
+        jPanel3.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 90, 920, 490));
 
         jButton1.setText("Avail");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
@@ -317,9 +366,13 @@ public class memberServices extends javax.swing.JFrame {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 30, -1, -1));
+        jPanel3.add(servSearch, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 36, 230, 30));
 
-        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 770, 600));
+        jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
+        jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(673, 41, -1, 20));
+
+        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 940, 590));
 
         pack();
         setLocationRelativeTo(null);
@@ -376,7 +429,7 @@ public class memberServices extends javax.swing.JFrame {
        nav3.setBackground(new Color (255, 249, 196));    }//GEN-LAST:event_nav3MouseEntered
 
     private void nav3MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav3MouseExited
-       nav3.setBackground(new Color(30,30,30));
+       
     }//GEN-LAST:event_nav3MouseExited
 
     private void nav4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav4MouseClicked
@@ -447,11 +500,11 @@ public class memberServices extends javax.swing.JFrame {
     }//GEN-LAST:event_nav5MouseClicked
 
     private void nav5MouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseEntered
-        nav2.setBackground(new Color (255, 249, 196));
+        nav5.setBackground(new Color (255, 249, 196));
     }//GEN-LAST:event_nav5MouseEntered
 
     private void nav5MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseExited
-        nav2.setBackground(new Color(30,30,30));
+        nav5.setBackground(new Color(30,30,30));
     }//GEN-LAST:event_nav5MouseExited
 
     
@@ -483,10 +536,12 @@ public class memberServices extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
-    private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
+    private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel3;
@@ -494,6 +549,7 @@ public class memberServices extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
@@ -504,6 +560,7 @@ public class memberServices extends javax.swing.JFrame {
     private javax.swing.JPanel nav3;
     private javax.swing.JPanel nav4;
     private javax.swing.JPanel nav5;
+    private javax.swing.JTextField servSearch;
     private javax.swing.JTable serviceTable;
     // End of variables declaration//GEN-END:variables
 }

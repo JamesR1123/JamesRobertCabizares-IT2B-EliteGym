@@ -365,7 +365,7 @@ public void loadLoggedInUserProfile() {
         jLabel25.setText("+Edit");
         jPanel1.add(jLabel25, new org.netbeans.lib.awtextra.AbsoluteConstraints(710, 350, -1, -1));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 90, 780, 580));
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 90, 940, 580));
 
         jPanel3.setBackground(new java.awt.Color(255, 235, 150));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -373,7 +373,7 @@ public void loadLoggedInUserProfile() {
         jLabel6.setText("Admin Profile");
         jPanel3.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, 300, -1));
 
-        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 780, 70));
+        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 940, 70));
 
         pack();
         setLocationRelativeTo(null);

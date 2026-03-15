@@ -4,6 +4,7 @@ import config.Session;
 import config.config;
 import elitegym.login;
 import java.awt.Color;
+import java.awt.Cursor;
 
 
 public class memberProfile extends javax.swing.JFrame {
@@ -12,6 +13,18 @@ public class memberProfile extends javax.swing.JFrame {
     public memberProfile() {
         initComponents();
         loadLoggedInUserProfile();
+        
+        nav1.setOpaque(true);
+        nav2.setOpaque(true);
+        logout.setOpaque(true);
+        logout.setOpaque(true);
+ 
+        nav1.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        nav2.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        logout.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        
+        nav5.setBackground(new java.awt.Color(255, 249, 196)); // Light Yellow
+        jLabel8.setForeground(java.awt.Color.BLACK); // Dark text for contrast
     }
     
     
@@ -39,12 +52,14 @@ public class memberProfile extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         logout = new javax.swing.JPanel();
         jLabel10 = new javax.swing.JLabel();
-        jLabel16 = new javax.swing.JLabel();
-        jLabel20 = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         nav5 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
-        jLabel15 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel11 = new javax.swing.JLabel();
+        jLabel16 = new javax.swing.JLabel();
+        jLabel20 = new javax.swing.JLabel();
+        jLabel17 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         fullname = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
@@ -77,7 +92,7 @@ public class memberProfile extends javax.swing.JFrame {
         jLabel7.setText("My Transaction");
         nav2.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel1.add(nav2, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 270, 170, 40));
+        jPanel1.add(nav2, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 310, 170, 40));
 
         nav1.setBackground(new java.awt.Color(30, 30, 30));
         nav1.setForeground(new java.awt.Color(255, 255, 255));
@@ -98,7 +113,7 @@ public class memberProfile extends javax.swing.JFrame {
         jLabel4.setText("Dashboard");
         nav1.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel1.add(nav1, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 130, 170, 40));
+        jPanel1.add(nav1, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 170, 170, 40));
 
         nav4.setBackground(new java.awt.Color(30, 30, 30));
         nav4.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -118,7 +133,7 @@ public class memberProfile extends javax.swing.JFrame {
         jLabel9.setText("Payment");
         nav4.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel1.add(nav4, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 340, 170, 40));
+        jPanel1.add(nav4, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 380, 170, 40));
 
         nav3.setBackground(new java.awt.Color(30, 30, 30));
         nav3.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -138,7 +153,7 @@ public class memberProfile extends javax.swing.JFrame {
         jLabel6.setText("Services");
         nav3.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel1.add(nav3, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 200, 170, 40));
+        jPanel1.add(nav3, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 240, 170, 40));
 
         logout.setBackground(new java.awt.Color(255, 255, 255));
         logout.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255)));
@@ -159,13 +174,6 @@ public class memberProfile extends javax.swing.JFrame {
         logout.add(jLabel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 20, -1, -1));
 
         jPanel1.add(logout, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 630, 190, 50));
-
-        jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Dashboard.png"))); // NOI18N
-        jPanel1.add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 130, 50, 50));
-
-        jLabel20.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Services.png"))); // NOI18N
-        jPanel1.add(jLabel20, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 190, 50, 50));
 
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel12.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/dashBlogo.png"))); // NOI18N
@@ -189,10 +197,25 @@ public class memberProfile extends javax.swing.JFrame {
         jLabel8.setText("Profile");
         nav5.add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel1.add(nav5, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 410, 170, 40));
+        jPanel1.add(nav5, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 450, 170, 40));
 
-        jLabel15.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Proofile.png"))); // NOI18N
-        jPanel1.add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 405, 50, 50));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Transaction.png"))); // NOI18N
+        jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 305, 50, 50));
+
+        jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Payment.png"))); // NOI18N
+        jPanel1.add(jLabel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 375, 50, 50));
+
+        jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Dashboard.png"))); // NOI18N
+        jPanel1.add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 163, 50, 50));
+
+        jLabel20.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Services.png"))); // NOI18N
+        jPanel1.add(jLabel20, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 230, 50, 50));
+
+        jLabel17.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Proofile.png"))); // NOI18N
+        jPanel1.add(jLabel17, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 443, 50, 50));
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -20, 230, 700));
         jPanel1.getAccessibleContext().setAccessibleName("");
@@ -226,7 +249,7 @@ public class memberProfile extends javax.swing.JFrame {
         jLabel2.setText("Personal Information");
         jPanel3.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 120, -1, -1));
 
-        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 30, 690, 630));
+        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 940, 660));
 
         pack();
         setLocationRelativeTo(null);
@@ -304,17 +327,15 @@ public class memberProfile extends javax.swing.JFrame {
     }//GEN-LAST:event_logoutMouseExited
 
     private void nav5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseClicked
-        memberProfile me = new memberProfile();
-        me.setVisible(true);
-        this.dispose();
+        
     }//GEN-LAST:event_nav5MouseClicked
 
     private void nav5MouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseEntered
-        nav2.setBackground(new Color (255, 249, 196));
+        nav5.setBackground(new Color (255, 249, 196));
     }//GEN-LAST:event_nav5MouseEntered
 
     private void nav5MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseExited
-        nav2.setBackground(new Color(30,30,30));
+        
     }//GEN-LAST:event_nav5MouseExited
 
     
@@ -354,10 +375,12 @@ public class memberProfile extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel email;
     private javax.swing.JLabel fullname;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
+    private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel3;

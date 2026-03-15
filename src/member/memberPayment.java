@@ -1,7 +1,9 @@
 package member;
 
 import admin.*;
+import config.ButtonDesign;
 import config.Session;
+import config.TableDesign;
 import config.config;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -9,10 +11,17 @@ import elitegym.login;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import javax.swing.JOptionPane;
+import javax.swing.RowFilter;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 import memberpay.payment;
+import javax.swing.event.DocumentEvent;
 
 public class memberPayment extends javax.swing.JFrame {
+    
+    private TableRowSorter<DefaultTableModel> sorter;
    
     public memberPayment(){
         Session session = Session.getInstance();
@@ -35,7 +44,33 @@ public class memberPayment extends javax.swing.JFrame {
         model.setColumnIdentifiers(new Object[] { "Transaction ID", "Trainer", "Service", "Amount", "Status" });
         paymentTable.setModel(model);
         
+        TableDesign.applyModernStyle(paymentTable);
         loadTransactions();
+        TableDesign.statusColorByName(paymentTable, "Status");
+        
+        // ---------------- BUTTON DESIGN ----------------
+        ButtonDesign.applyToAll(new javax.swing.JButton[]{jButton1, jButton2, jButton3});
+        
+        sorter = new TableRowSorter<>(model);
+        paymentTable.setRowSorter(sorter);
+        
+         jTextField1.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                filterTable();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                filterTable();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                filterTable();
+            }
+
+        });
        
         
         nav1.setOpaque(true);
@@ -46,8 +81,22 @@ public class memberPayment extends javax.swing.JFrame {
         nav1.setCursor(new Cursor(Cursor.HAND_CURSOR));
         nav2.setCursor(new Cursor(Cursor.HAND_CURSOR));
         logout.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        
+        nav4.setBackground(new java.awt.Color(255, 249, 196)); // Light Yellow
+        jLabel6.setForeground(java.awt.Color.BLACK); // Dark text for contrast
+        
+       
        
     }
+    
+    private void filterTable() {
+                String text = jTextField1.getText();
+                if (text.trim().length() == 0) {
+                    sorter.setRowFilter(null);
+                } else {
+                    sorter.setRowFilter(RowFilter.regexFilter("(?i)" + text));
+                }
+            }
     
     private boolean validatePaymentSelection() {
     int selectedRow = paymentTable.getSelectedRow();
@@ -108,12 +157,33 @@ public class memberPayment extends javax.swing.JFrame {
             model.addRow(row);
             rowsLoaded++;
         }
+        
+        TableDesign.statusColorByName(paymentTable, "Status");
 
     } catch (Exception ex) {
         ex.printStackTrace();
         javax.swing.JOptionPane.showMessageDialog(this, "Error loading transactions: " + ex.getMessage());
     }
 }
+   
+   private void openPaymentForm() {
+    int selectedRow = paymentTable.getSelectedRow();
+
+    int transactionId = Integer.parseInt(paymentTable.getValueAt(selectedRow, 0).toString());
+
+    payment payForm = new payment(transactionId);
+
+    // refresh table after payment window closes
+    payForm.addWindowListener(new java.awt.event.WindowAdapter() {
+        @Override
+        public void windowClosed(java.awt.event.WindowEvent e) {
+            loadTransactions();
+        }
+    });
+
+    payForm.setVisible(true);
+}
+
 
 
     
@@ -134,17 +204,22 @@ public class memberPayment extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         logout = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        jLabel16 = new javax.swing.JLabel();
-        jLabel20 = new javax.swing.JLabel();
-        jLabel14 = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         nav5 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
+        jLabel16 = new javax.swing.JLabel();
+        jLabel20 = new javax.swing.JLabel();
+        jLabel17 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         paymentTable = new javax.swing.JTable();
         jButton1 = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
+        jButton3 = new javax.swing.JButton();
+        jTextField1 = new javax.swing.JTextField();
+        jLabel9 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
 
@@ -173,7 +248,7 @@ public class memberPayment extends javax.swing.JFrame {
         jLabel4.setText("Dashboard");
         nav1.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav1, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 130, 170, 40));
+        jPanel2.add(nav1, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 170, 170, 40));
 
         nav2.setBackground(new java.awt.Color(30, 30, 30));
         nav2.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -193,7 +268,7 @@ public class memberPayment extends javax.swing.JFrame {
         jLabel3.setText("Profile");
         nav2.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav2, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 410, 170, 40));
+        jPanel2.add(nav2, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 450, 170, 40));
 
         nav3.setBackground(new java.awt.Color(30, 30, 30));
         nav3.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -213,7 +288,7 @@ public class memberPayment extends javax.swing.JFrame {
         jLabel5.setText("Services");
         nav3.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav3, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 200, 170, 40));
+        jPanel2.add(nav3, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 240, 170, 40));
 
         nav4.setBackground(new java.awt.Color(30, 30, 30));
         nav4.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -233,7 +308,7 @@ public class memberPayment extends javax.swing.JFrame {
         jLabel6.setText("Payment");
         nav4.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav4, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 340, 170, 40));
+        jPanel2.add(nav4, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 380, 170, 40));
 
         logout.setBackground(new java.awt.Color(255, 255, 255));
         logout.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255)));
@@ -254,16 +329,6 @@ public class memberPayment extends javax.swing.JFrame {
         logout.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 20, -1, -1));
 
         jPanel2.add(logout, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 630, 190, 50));
-
-        jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Dashboard.png"))); // NOI18N
-        jPanel2.add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 130, 50, 50));
-
-        jLabel20.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Services.png"))); // NOI18N
-        jPanel2.add(jLabel20, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 190, 50, 50));
-
-        jLabel14.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Proofile.png"))); // NOI18N
-        jPanel2.add(jLabel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 405, 50, 50));
 
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel12.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/dashBlogo.png"))); // NOI18N
@@ -287,7 +352,25 @@ public class memberPayment extends javax.swing.JFrame {
         jLabel7.setText("My Transaction");
         nav5.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav5, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 270, 170, 40));
+        jPanel2.add(nav5, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 310, 170, 40));
+
+        jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Dashboard.png"))); // NOI18N
+        jPanel2.add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 163, 50, 50));
+
+        jLabel20.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Services.png"))); // NOI18N
+        jPanel2.add(jLabel20, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 230, 50, 50));
+
+        jLabel17.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Proofile.png"))); // NOI18N
+        jPanel2.add(jLabel17, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 443, 50, 50));
+
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Transaction.png"))); // NOI18N
+        jPanel2.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 305, 50, 50));
+
+        jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Payment.png"))); // NOI18N
+        jPanel2.add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 375, 50, 50));
 
         getContentPane().add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -20, 230, 700));
 
@@ -307,7 +390,7 @@ public class memberPayment extends javax.swing.JFrame {
         ));
         jScrollPane1.setViewportView(paymentTable);
 
-        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 90, 750, 480));
+        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 90, 920, 490));
 
         jButton1.setText("Pay");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
@@ -315,12 +398,24 @@ public class memberPayment extends javax.swing.JFrame {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 30, -1, -1));
+        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 30, -1, -1));
 
         jButton2.setText("Cancel");
-        jPanel1.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(680, 30, -1, -1));
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
+        jPanel1.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 30, -1, -1));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 90, 770, 580));
+        jButton3.setText("Refresh");
+        jPanel1.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 30, -1, -1));
+        jPanel1.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 36, 230, 30));
+
+        jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
+        jPanel1.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(673, 41, -1, 20));
+
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 940, 590));
 
         jPanel4.setBackground(new java.awt.Color(255, 235, 150));
         jPanel4.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -328,7 +423,7 @@ public class memberPayment extends javax.swing.JFrame {
         jLabel15.setText("Member Dashboard");
         jPanel4.add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, 300, -1));
 
-        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 770, 60));
+        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 940, 60));
 
         pack();
         setLocationRelativeTo(null);
@@ -399,7 +494,7 @@ public class memberPayment extends javax.swing.JFrame {
     }//GEN-LAST:event_nav4MouseEntered
 
     private void nav4MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav4MouseExited
-        nav4.setBackground(new Color(30,30,30));
+        
     }//GEN-LAST:event_nav4MouseExited
 
     private void nav5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseClicked
@@ -409,34 +504,57 @@ public class memberPayment extends javax.swing.JFrame {
     }//GEN-LAST:event_nav5MouseClicked
 
     private void nav5MouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseEntered
-        // TODO add your handling code here:
+        nav5.setBackground(new Color (255, 249, 196));
     }//GEN-LAST:event_nav5MouseEntered
 
     private void nav5MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseExited
-        // TODO add your handling code here:
+        nav5.setBackground(new Color(30,30,30));
     }//GEN-LAST:event_nav5MouseExited
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        if (validatePaymentSelection()) {
+       if (validatePaymentSelection()) {
         openPaymentForm();
-        loadTransactions();
     }
 }
 
 
 
 // ---------------- OPEN PAYMENT FORM ----------------
-private void openPaymentForm() {
-    int selectedRow = paymentTable.getSelectedRow();
+private void ambot() {
+
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        int selectedRow = paymentTable.getSelectedRow(); // your JTable
+    if (selectedRow == -1) {
+        JOptionPane.showMessageDialog(this, "Please select a transaction to cancel.");
+        return;
+    }
 
     int transactionId = Integer.parseInt(paymentTable.getValueAt(selectedRow, 0).toString());
-    String trainer =paymentTable.getValueAt(selectedRow, 1).toString();
-    String service = paymentTable.getValueAt(selectedRow, 2).toString();
-    String amount = paymentTable.getValueAt(selectedRow, 3).toString();
 
-    payment payForm = new payment(transactionId);
-    payForm.setVisible(true);
-    }//GEN-LAST:event_jButton1ActionPerformed
+    int confirm = JOptionPane.showConfirmDialog(
+        this,
+        "Are you sure you want to cancel this Payment?",
+        "Confirm Cancel",
+        JOptionPane.YES_NO_OPTION
+    );
+
+    if (confirm == JOptionPane.YES_OPTION) {
+        try {
+            Connection conn = config.connectDB();
+            String sql = "UPDATE transactions SET status = 'Canceled' WHERE transaction_id = ?";
+            PreparedStatement pst = conn.prepareStatement(sql);
+            pst.setInt(1, transactionId);
+            pst.executeUpdate();
+
+            JOptionPane.showMessageDialog(this, "Transaction canceled. Member cannot avail this service anymore.");
+            loadTransactions(); // refresh table to show updated status
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error canceling transaction: " + e.getMessage());
+        }
+    }
+    }//GEN-LAST:event_jButton2ActionPerformed
 
     
     public static void main(String args[]) {
@@ -468,10 +586,12 @@ private void openPaymentForm() {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
+    private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel3;
@@ -479,10 +599,13 @@ private void openPaymentForm() {
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTextField jTextField1;
     private javax.swing.JPanel logout;
     private javax.swing.JPanel nav1;
     private javax.swing.JPanel nav2;

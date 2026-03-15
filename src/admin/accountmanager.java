@@ -1,15 +1,20 @@
 package admin;
 
+import config.ButtonDesign;
 import config.Session;
+import config.TableDesign;
 import config.config;
 import java.awt.Color;
 import java.awt.Cursor;
 import elitegym.login;
+import javax.swing.JButton;
 import javax.swing.table.DefaultTableModel;
 
 
 public class accountmanager extends javax.swing.JFrame {
    
+    private javax.swing.table.TableRowSorter<javax.swing.table.TableModel> sorter;
+    
     public accountmanager(){
         
         if (!Session.getInstance().isLoggedIn()) {
@@ -20,7 +25,12 @@ public class accountmanager extends javax.swing.JFrame {
         initComponents();
         getUsersData();
         loadAccountStatistics();
-
+        
+        TableDesign.applyModernStyle(usertable);
+        
+        TableDesign.statusColorByName(usertable, "Status");
+        
+        ButtonDesign.applyToAll(new JButton[]{jButton4});
     
         javax.swing.table.TableRowSorter sorter =
         new javax.swing.table.TableRowSorter(usertable.getModel());
@@ -295,7 +305,7 @@ public class accountmanager extends javax.swing.JFrame {
         jLabel13.setText("Accounts Manager");
         jPanel1.add(jLabel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, 300, -1));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 800, 60));
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 940, 60));
 
         jPanel3.setBackground(new java.awt.Color(255, 235, 150));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -313,14 +323,14 @@ public class accountmanager extends javax.swing.JFrame {
         ));
         jScrollPane2.setViewportView(usertable);
 
-        jPanel3.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 70, 780, 370));
+        jPanel3.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 70, 920, 370));
 
         jTextField1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jTextField1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 30, 240, -1));
+        jPanel3.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 30, 240, -1));
 
         jButton4.setText("Refresh");
         jButton4.addActionListener(new java.awt.event.ActionListener() {
@@ -328,15 +338,15 @@ public class accountmanager extends javax.swing.JFrame {
                 jButton4ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 30, -1, -1));
+        jPanel3.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 14, -1, -1));
 
         jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
-        jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 30, -1, 20));
+        jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 34, -1, 20));
 
         accOV.setText("Accounts Overview");
         jPanel3.add(accOV, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 30, -1, -1));
 
-        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 230, 800, 450));
+        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 230, 940, 450));
 
         jPanel4.setBackground(new java.awt.Color(255, 235, 150));
         jPanel4.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -362,7 +372,7 @@ public class accountmanager extends javax.swing.JFrame {
         jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pendingaccounts.png"))); // NOI18N
         jPanel4.add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 50, 60, 50));
 
-        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 90, 800, 120));
+        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 90, 940, 120));
 
         pack();
         setLocationRelativeTo(null);

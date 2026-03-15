@@ -1,8 +1,10 @@
 package admin;
 
+import config.ButtonDesign;
 import config.Session;
 import config.config;
 import config.Services;
+import config.TableDesign;
 import java.awt.Color;
 import java.awt.Cursor;
 import elitegym.login;
@@ -11,10 +13,16 @@ import gymServices.crud.editServicesAdmin;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import javax.swing.JButton;
 import javax.swing.table.DefaultTableModel;
 
+
+     
+
 public class gymServices extends javax.swing.JFrame {
-   
+    
+    private javax.swing.table.TableRowSorter<javax.swing.table.TableModel> sorter;
+
     public gymServices(){
         
         if (!Session.getInstance().isLoggedIn()) {
@@ -25,6 +33,15 @@ public class gymServices extends javax.swing.JFrame {
         
         initComponents();
         loadServices();      // load DB data after table exists
+        
+            // === APPLY TABLE DESIGN ===
+        TableDesign.applyModernStyle(servicetable);
+        // Apply specific color logic to the "Status" column
+        TableDesign.statusColorByName(servicetable, "Status");
+
+        // === APPLY BUTTON DESIGN ===
+        JButton[] buttons = {jButton1, jButton2, jButton3, jButton4};
+        ButtonDesign.applyToAll(buttons);
        
         nav1.setOpaque(true);
         nav2.setOpaque(true);
@@ -35,8 +52,31 @@ public class gymServices extends javax.swing.JFrame {
         nav2.setCursor(new Cursor(Cursor.HAND_CURSOR));
         logout.setCursor(new Cursor(Cursor.HAND_CURSOR));
         
+        sorter = new javax.swing.table.TableRowSorter<>(servicetable.getModel());
+        servicetable.setRowSorter(sorter);
+        
+        jTextField1.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+        @Override
+        public void insertUpdate(javax.swing.event.DocumentEvent e) { search(); }
+        @Override
+        public void removeUpdate(javax.swing.event.DocumentEvent e) { search(); }
+        @Override
+        public void changedUpdate(javax.swing.event.DocumentEvent e) { search(); }
+
+    });
+        
     
     }
+    
+    private void search() {
+            String text = jTextField1.getText();
+            if (text.trim().length() == 0) {
+                sorter.setRowFilter(null);
+            } else {
+                // "(?i)" makes the search case-insensitive
+                sorter.setRowFilter(javax.swing.RowFilter.regexFilter("(?i)" + text));
+            }
+        }
     
  private String formatDuration(String duration) {
         try {
@@ -338,7 +378,7 @@ public class gymServices extends javax.swing.JFrame {
         jLabel13.setText("Gym Services");
         jPanel1.add(jLabel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, 300, -1));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 820, 60));
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 940, 60));
 
         jPanel4.setBackground(new java.awt.Color(255, 235, 150));
         jPanel4.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -368,7 +408,7 @@ public class gymServices extends javax.swing.JFrame {
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Tservices.png"))); // NOI18N
         jPanel4.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 40, 50, 50));
 
-        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 820, 110));
+        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 940, 120));
 
         jPanel3.setBackground(new java.awt.Color(255, 235, 150));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -386,7 +426,7 @@ public class gymServices extends javax.swing.JFrame {
         ));
         jScrollPane1.setViewportView(servicetable);
 
-        jPanel3.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 80, 800, 390));
+        jPanel3.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 80, 920, 370));
 
         jButton1.setText("Delete");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
@@ -394,7 +434,7 @@ public class gymServices extends javax.swing.JFrame {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 30, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 20, -1, -1));
 
         jButton2.setText("Add Services");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
@@ -402,7 +442,7 @@ public class gymServices extends javax.swing.JFrame {
                 jButton2ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 30, 150, -1));
+        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 20, 150, -1));
 
         jButton3.setText("Edit");
         jButton3.addActionListener(new java.awt.event.ActionListener() {
@@ -410,17 +450,17 @@ public class gymServices extends javax.swing.JFrame {
                 jButton3ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 30, -1, -1));
+        jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 20, -1, -1));
 
         jTextField1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jTextField1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 30, 260, 30));
+        jPanel3.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 30, 260, 30));
 
         jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
-        jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 30, 30, 30));
+        jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 30, 30, 30));
 
         jButton4.setText("Refresh");
         jButton4.addActionListener(new java.awt.event.ActionListener() {
@@ -428,9 +468,9 @@ public class gymServices extends javax.swing.JFrame {
                 jButton4ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 30, -1, -1));
+        jPanel3.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, -1, -1));
 
-        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 200, 820, 480));
+        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 210, 940, 460));
 
         pack();
         setLocationRelativeTo(null);
@@ -512,40 +552,74 @@ public class gymServices extends javax.swing.JFrame {
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
         String keyword = jTextField1.getText().trim();
-        Services svc = new Services();
-        if (!keyword.isEmpty()) {
-            svc.searchService(keyword, servicetable);
-        } else {
-            loadServices(); // reload all if empty
+    
+    DefaultTableModel model = (DefaultTableModel) servicetable.getModel();
+    model.setRowCount(0); // Clear existing rows
+
+    String sql = "SELECT gs.service_id, " +
+                 "a.U_firstname || ' ' || a.U_lastname AS trainer_name, " +
+                 "gs.service_name, gs.description, gs.price, gs.duration, gs.status " +
+                 "FROM gym_services gs " +
+                 "LEFT JOIN tbl_accounts a ON gs.trainer_id = a.U_id " +
+                 "WHERE gs.service_name LIKE ? OR a.U_firstname LIKE ? OR a.U_lastname LIKE ?";
+
+    try (Connection conn = config.connectDB();
+         PreparedStatement pst = conn.prepareStatement(sql)) {
+        
+        pst.setString(1, "%" + keyword + "%");
+        pst.setString(2, "%" + keyword + "%");
+        pst.setString(3, "%" + keyword + "%");
+        
+        ResultSet rs = pst.executeQuery();
+        while (rs.next()) {
+            model.addRow(new Object[]{
+                rs.getInt("service_id"),
+                rs.getString("trainer_name"),
+                rs.getString("service_name"),
+                rs.getString("description"),
+                rs.getDouble("price"),
+                formatDuration(rs.getString("duration")),
+                rs.getString("status")
+            });
         }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         int selectedRow = servicetable.getSelectedRow();
-        if (selectedRow != -1) {
-            int id = (int) servicetable.getValueAt(selectedRow, 0); // ID column
+    
+    if (selectedRow == -1) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Please select a service from the table to delete.");
+        return;
+    }
 
-            // Show confirmation dialog
-            int confirm = javax.swing.JOptionPane.showConfirmDialog(
-                    this,
-                    "Are you sure you want to delete this service?",
-                    "Confirm Delete",
-                    javax.swing.JOptionPane.YES_NO_OPTION
-            );
+    // Get ID from the first column (index 0)
+    String id = servicetable.getValueAt(selectedRow, 0).toString();
 
-            if (confirm == javax.swing.JOptionPane.YES_OPTION) {
-                Services svc = new Services();
-                if (svc.deleteService(id)) {
-                    loadServices(); // refresh table
-                    javax.swing.JOptionPane.showMessageDialog(this, "Service deleted successfully.");
-                } else {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Failed to delete service.");
-                }
-            } // else do nothing if No is selected
+    int confirm = javax.swing.JOptionPane.showConfirmDialog(
+            this, 
+            "Are you sure you want to delete Service ID: " + id + "?", 
+            "Confirm Deletion", 
+            javax.swing.JOptionPane.YES_NO_OPTION
+    );
 
-        } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "Select a service to delete.");
+    if (confirm == javax.swing.JOptionPane.YES_OPTION) {
+        try (Connection conn = config.connectDB();
+             PreparedStatement pst = conn.prepareStatement("DELETE FROM gym_services WHERE service_id = ?")) {
+            
+            pst.setString(1, id);
+            int rowsDeleted = pst.executeUpdate();
+            
+            if (rowsDeleted > 0) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Service deleted successfully.");
+                loadServices(); // Refresh table and counters
+            }
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
         }
+    }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void nav5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseClicked
@@ -586,6 +660,7 @@ public class gymServices extends javax.swing.JFrame {
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
         loadServices(); // reload the table with latest data
+        TableDesign.statusColorByName(servicetable, "Status");
     }//GEN-LAST:event_jButton4ActionPerformed
 
     

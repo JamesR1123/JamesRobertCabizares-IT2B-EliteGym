@@ -1,7 +1,9 @@
 package member;
 
 import admin.*;
+import config.ButtonDesign;
 import config.Session;
+import config.TableDesign;
 import config.Transactions;
 import config.config;
 import java.awt.Color;
@@ -10,8 +12,21 @@ import elitegym.login;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import javax.swing.JOptionPane;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
+import java.awt.*;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import javax.swing.JButton;
+import javax.swing.JTable;
+import javax.swing.RowFilter;
+import javax.swing.SwingUtilities;
 
 public class memberTransaction extends javax.swing.JFrame {
+    
+    private TableRowSorter<DefaultTableModel> sorter;
    
     public memberTransaction(){
         Session session = Session.getInstance();
@@ -21,11 +36,7 @@ public class memberTransaction extends javax.swing.JFrame {
         return;
     }
          
-        
         initComponents();
-        
-        
-       
         
         nav1.setOpaque(true);
         nav2.setOpaque(true);
@@ -36,11 +47,85 @@ public class memberTransaction extends javax.swing.JFrame {
         nav2.setCursor(new Cursor(Cursor.HAND_CURSOR));
         logout.setCursor(new Cursor(Cursor.HAND_CURSOR));
         
-        int memberId = Session.getInstance().getUserId();  // get the logged-in member's ID
+        nav2.setBackground(new java.awt.Color(255, 249, 196)); // Light Yellow
+        jLabel3.setForeground(java.awt.Color.BLACK); // Dark text for contrast
+        
+        int memberId = Session.getInstance().getUserId();
+        
         new Transactions().loadMyTransactions(memberId, transactionTable);
+        
+        
+        
+        // ---------------- Apply table design here ----------------
+        TableDesign.applyModernStyle(transactionTable);
 
-    
+        // Optional: Apply status color by column name
+        TableDesign.statusColorByName(transactionTable, "Status");  // "Status" must match your DB column
+        
+        ButtonDesign.applyToAll(new JButton[]{jButton1, jButton3});
+
+        SwingUtilities.invokeLater(() -> {
+            TableDesign.applyModernStyle(transactionTable);
+            // Check if columns exist before coloring to prevent ArrayIndexOutOfBounds
+            if (transactionTable.getColumnCount() > 0) {
+                TableDesign.statusColorByName(transactionTable, "Status");
+            }
+            
+            // Initialize the sorter after the model is populated
+            DefaultTableModel model = (DefaultTableModel) transactionTable.getModel();
+            sorter = new TableRowSorter<>(model);
+            transactionTable.setRowSorter(sorter);
+        });
+        
+        ButtonDesign.applyToAll(new JButton[]{jButton1, jButton3});
+
+        // ----------------- Search Listener -----------------
+        transacSearch.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) { filterTable(); }
+            @Override
+            public void removeUpdate(DocumentEvent e) { filterTable(); }
+            @Override
+            public void changedUpdate(DocumentEvent e) { filterTable(); }
+        });
     }
+    
+    private void filterTable() {
+        String text = transacSearch.getText();
+        if (sorter != null) {
+            if (text.trim().isEmpty()) {
+                sorter.setRowFilter(null);
+            } else {
+                sorter.setRowFilter(RowFilter.regexFilter("(?i)" + text));
+            }
+        }
+    }
+    
+    
+     
+    private void reloadTable() {
+        int memberId = Session.getInstance().getUserId();
+        
+        // 1. Fetch fresh data
+        new Transactions().loadMyTransactions(memberId, transactionTable);
+        
+        // 2. Wrap UI updates to ensure the Swing Thread has finished updating the table structure
+        SwingUtilities.invokeLater(() -> {
+            TableDesign.applyModernStyle(transactionTable);
+            
+            if (transactionTable.getColumnCount() > 0) {
+                TableDesign.statusColorByName(transactionTable, "Status");
+            }
+            
+            // 3. Re-attach the sorter to the new model created by loadMyTransactions
+            DefaultTableModel model = (DefaultTableModel) transactionTable.getModel();
+            sorter = new TableRowSorter<>(model);
+            transactionTable.setRowSorter(sorter);
+        });
+    }
+     
+
+
     
    
    
@@ -59,18 +144,23 @@ public class memberTransaction extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         logout = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        jLabel16 = new javax.swing.JLabel();
-        jLabel20 = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         nav5 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
-        jLabel15 = new javax.swing.JLabel();
+        jLabel16 = new javax.swing.JLabel();
+        jLabel20 = new javax.swing.JLabel();
+        jLabel17 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel11 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jLabel13 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         transactionTable = new javax.swing.JTable();
         jButton3 = new javax.swing.JButton();
+        jButton1 = new javax.swing.JButton();
+        transacSearch = new javax.swing.JTextField();
+        jLabel9 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -97,7 +187,7 @@ public class memberTransaction extends javax.swing.JFrame {
         jLabel4.setText("Dashboard");
         nav1.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav1, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 130, 170, 40));
+        jPanel2.add(nav1, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 170, 170, 40));
 
         nav2.setBackground(new java.awt.Color(30, 30, 30));
         nav2.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -117,7 +207,7 @@ public class memberTransaction extends javax.swing.JFrame {
         jLabel3.setText("My transaction");
         nav2.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav2, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 270, 170, 40));
+        jPanel2.add(nav2, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 310, 170, 40));
 
         nav3.setBackground(new java.awt.Color(30, 30, 30));
         nav3.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -137,7 +227,7 @@ public class memberTransaction extends javax.swing.JFrame {
         jLabel5.setText("Services");
         nav3.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav3, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 200, 170, 40));
+        jPanel2.add(nav3, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 240, 170, 40));
 
         nav4.setBackground(new java.awt.Color(30, 30, 30));
         nav4.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -157,7 +247,7 @@ public class memberTransaction extends javax.swing.JFrame {
         jLabel6.setText("Payment");
         nav4.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav4, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 340, 170, 40));
+        jPanel2.add(nav4, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 380, 170, 40));
 
         logout.setBackground(new java.awt.Color(255, 255, 255));
         logout.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255)));
@@ -178,13 +268,6 @@ public class memberTransaction extends javax.swing.JFrame {
         logout.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 20, -1, -1));
 
         jPanel2.add(logout, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 630, 190, 50));
-
-        jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Dashboard.png"))); // NOI18N
-        jPanel2.add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 130, 50, 50));
-
-        jLabel20.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Services.png"))); // NOI18N
-        jPanel2.add(jLabel20, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 190, 50, 50));
 
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel12.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/dashBlogo.png"))); // NOI18N
@@ -208,10 +291,25 @@ public class memberTransaction extends javax.swing.JFrame {
         jLabel8.setText("Profile");
         nav5.add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jPanel2.add(nav5, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 410, 170, 40));
+        jPanel2.add(nav5, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 450, 170, 40));
 
-        jLabel15.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Proofile.png"))); // NOI18N
-        jPanel2.add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 405, 50, 50));
+        jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Dashboard.png"))); // NOI18N
+        jPanel2.add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 163, 50, 50));
+
+        jLabel20.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Services.png"))); // NOI18N
+        jPanel2.add(jLabel20, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 230, 50, 50));
+
+        jLabel17.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Proofile.png"))); // NOI18N
+        jPanel2.add(jLabel17, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 443, 50, 50));
+
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Transaction.png"))); // NOI18N
+        jPanel2.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 305, 50, 50));
+
+        jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Payment.png"))); // NOI18N
+        jPanel2.add(jLabel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 375, 50, 50));
 
         getContentPane().add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -20, 230, 700));
 
@@ -221,7 +319,7 @@ public class memberTransaction extends javax.swing.JFrame {
         jLabel13.setText("My Transaction");
         jPanel1.add(jLabel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, 300, -1));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 770, 60));
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 10, 940, 60));
 
         jPanel3.setBackground(new java.awt.Color(255, 235, 150));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -239,17 +337,34 @@ public class memberTransaction extends javax.swing.JFrame {
         ));
         jScrollPane1.setViewportView(transactionTable);
 
-        jPanel3.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 90, 750, 500));
+        jPanel3.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 90, 920, 490));
 
-        jButton3.setText("Cancel Transaction");
+        jButton3.setText("Cancel");
         jButton3.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton3ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 30, -1, -1));
+        jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 30, -1, -1));
 
-        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 770, 600));
+        jButton1.setText("Refresh");
+        jButton1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jButton1MouseClicked(evt);
+            }
+        });
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 30, -1, -1));
+        jPanel3.add(transacSearch, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 36, 230, 30));
+
+        jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
+        jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(673, 41, -1, 20));
+
+        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 940, 590));
 
         pack();
         setLocationRelativeTo(null);
@@ -264,7 +379,7 @@ public class memberTransaction extends javax.swing.JFrame {
     }//GEN-LAST:event_logoutMouseExited
 
     private void nav2MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav2MouseExited
-        nav2.setBackground(new Color(30,30,30));
+       
     }//GEN-LAST:event_nav2MouseExited
 
     private void logoutMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_logoutMouseEntered
@@ -293,9 +408,7 @@ public class memberTransaction extends javax.swing.JFrame {
     }//GEN-LAST:event_nav1MouseClicked
 
     private void nav2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav2MouseClicked
-        memberTransaction mw = new memberTransaction();
-        mw.setVisible(true);
-        this.dispose();
+        
     }//GEN-LAST:event_nav2MouseClicked
 
     private void nav3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav3MouseClicked
@@ -312,8 +425,8 @@ public class memberTransaction extends javax.swing.JFrame {
     }//GEN-LAST:event_nav3MouseExited
 
     private void nav4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav4MouseClicked
-        memberPayment mw = new memberPayment();
-        mw.setVisible(true);
+        memberPayment mem = new memberPayment();
+        mem.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_nav4MouseClicked
 
@@ -326,60 +439,43 @@ public class memberTransaction extends javax.swing.JFrame {
     }//GEN-LAST:event_nav4MouseExited
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        
-        int selectedRow = transactionTable.getSelectedRow();
-    
-    if (selectedRow == -1) {
-        JOptionPane.showMessageDialog(this, "Please select a transaction to cancel.", 
-                                      "No Selection", JOptionPane.WARNING_MESSAGE);
-        return;
-    }
+    int selectedRow = transactionTable.getSelectedRow();
 
-    // Get the transaction ID from the table
-    int transactionId = (int) transactionTable.getValueAt(selectedRow, 0);
-    String status = (String) transactionTable.getValueAt(selectedRow, 4);
-
-    // Only allow cancelling pending transactions
-    if (!status.equalsIgnoreCase("Pending")) {
-        JOptionPane.showMessageDialog(this, "Only pending transactions can be cancelled.", 
-                                      "Cannot Cancel", JOptionPane.WARNING_MESSAGE);
-        return;
-    }
-
-    // Confirm cancellation
-    int confirm = JOptionPane.showConfirmDialog(this, 
-                    "Are you sure you want to cancel this transaction?", 
-                    "Confirm Cancellation", JOptionPane.YES_NO_OPTION);
-
-    if (confirm != JOptionPane.YES_OPTION) {
-        return;
-    }
-
-    // Update the transaction status in the database
-    try (Connection conn = config.connectDB();
-         PreparedStatement pst = conn.prepareStatement(
-             "UPDATE transactions SET status = ? WHERE transaction_id = ?")) {
-
-        pst.setString(1, "Available");
-        pst.setInt(2, transactionId);
-
-        int updated = pst.executeUpdate();
-        if (updated > 0) {
-            JOptionPane.showMessageDialog(this, "Transaction cancelled successfully.", 
-                                          "Success", JOptionPane.INFORMATION_MESSAGE);
-            // Reload table
-            new Transactions().loadMyTransactions(Session.getInstance().getUserId(), transactionTable);
-        } else {
-            JOptionPane.showMessageDialog(this, "Failed to cancel the transaction.", 
-                                          "Error", JOptionPane.ERROR_MESSAGE);
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a transaction to cancel.", 
+                                          "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
-        JOptionPane.showMessageDialog(this, "Error cancelling transaction: " + e.getMessage(), 
-                                      "Error", JOptionPane.ERROR_MESSAGE);
-    }
-    
+        try {
+            // Convert view row to model row (critical for sorted/filtered tables)
+            int modelRow = transactionTable.convertRowIndexToModel(selectedRow);
+
+            int statusCol = transactionTable.getColumnModel().getColumnIndex("Status");
+            int idCol = transactionTable.getColumnModel().getColumnIndex("ID");
+
+            String status = transactionTable.getModel().getValueAt(modelRow, statusCol).toString();
+            int transactionId = Integer.parseInt(transactionTable.getModel().getValueAt(modelRow, idCol).toString());
+
+            if (!status.equalsIgnoreCase("Pending")) {
+                JOptionPane.showMessageDialog(this, "Only pending transactions can be cancelled.", 
+                                              "Invalid Action", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            int confirm = JOptionPane.showConfirmDialog(this, "Cancel this transaction?", "Confirm", JOptionPane.YES_NO_OPTION);
+            if (confirm == JOptionPane.YES_OPTION) {
+                Transactions trans = new Transactions();
+                if (trans.updateTransactionStatus(transactionId, "Cancelled")) {
+                    JOptionPane.showMessageDialog(this, "Transaction Cancelled.");
+                    reloadTable();
+                } else {
+                    JOptionPane.showMessageDialog(this, "Error updating database.", "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        }
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void nav5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseClicked
@@ -389,12 +485,20 @@ public class memberTransaction extends javax.swing.JFrame {
     }//GEN-LAST:event_nav5MouseClicked
 
     private void nav5MouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseEntered
-        nav2.setBackground(new Color (255, 249, 196));
+        nav5.setBackground(new Color (255, 249, 196));
     }//GEN-LAST:event_nav5MouseEntered
 
     private void nav5MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseExited
-        nav2.setBackground(new Color(30,30,30));
+        nav5.setBackground(new Color(30,30,30));
     }//GEN-LAST:event_nav5MouseExited
+
+    private void jButton1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton1MouseClicked
+        
+    }//GEN-LAST:event_jButton1MouseClicked
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+       reloadTable();
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     
     public static void main(String args[]) {
@@ -424,11 +528,14 @@ public class memberTransaction extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton3;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
-    private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
+    private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel3;
@@ -436,6 +543,7 @@ public class memberTransaction extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
@@ -446,6 +554,7 @@ public class memberTransaction extends javax.swing.JFrame {
     private javax.swing.JPanel nav3;
     private javax.swing.JPanel nav4;
     private javax.swing.JPanel nav5;
+    private javax.swing.JTextField transacSearch;
     private javax.swing.JTable transactionTable;
     // End of variables declaration//GEN-END:variables
 }
