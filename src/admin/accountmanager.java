@@ -30,7 +30,7 @@ public class accountmanager extends javax.swing.JFrame {
         
         TableDesign.statusColorByName(usertable, "Status");
         
-        ButtonDesign.applyToAll(new JButton[]{jButton4});
+        ButtonDesign.applyToAll(new JButton[]{jButton4,jButton1});
     
         javax.swing.table.TableRowSorter sorter =
         new javax.swing.table.TableRowSorter(usertable.getModel());
@@ -42,14 +42,7 @@ public class accountmanager extends javax.swing.JFrame {
     public void removeUpdate(javax.swing.event.DocumentEvent e) { search(); }
     public void changedUpdate(javax.swing.event.DocumentEvent e) { search(); }
 
-    private void search() {
-        String text = jTextField1.getText();
-        if (text.trim().length() == 0) {
-            sorter.setRowFilter(null);
-        } else {
-            sorter.setRowFilter(javax.swing.RowFilter.regexFilter("(?i)" + text));
-        }
-    }
+    
 });
         usertable.setDefaultEditor(Object.class, null);
         nav1.setOpaque(true);
@@ -59,7 +52,21 @@ public class accountmanager extends javax.swing.JFrame {
         
         nav1.setCursor(new Cursor(Cursor.HAND_CURSOR));
         nav2.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        logout.setCursor(new Cursor(Cursor.HAND_CURSOR));   
+        logout.setCursor(new Cursor(Cursor.HAND_CURSOR)); 
+        
+        nav2.setBackground(new java.awt.Color(255, 249, 196)); // Light Yellow
+        jLabel3.setForeground(java.awt.Color.BLACK); // Dark text for contrast
+        
+    }
+    
+    
+    private void search() {
+        String text = jTextField1.getText();
+        if (text.trim().length() == 0) {
+            sorter.setRowFilter(null);
+        } else {
+            sorter.setRowFilter(javax.swing.RowFilter.regexFilter("(?i)" + text));
+        }
     }
     
     void loadAccountStatistics() {
@@ -76,6 +83,10 @@ public class accountmanager extends javax.swing.JFrame {
     void getUsersData(){
     config con = new config();
     con.getAllUsers(usertable);
+    
+    usertable.getColumnModel().getColumn(0).setMinWidth(0);
+    usertable.getColumnModel().getColumn(0).setMaxWidth(0);
+    usertable.getColumnModel().getColumn(0).setPreferredWidth(0);
     
     }
 
@@ -115,6 +126,7 @@ public class accountmanager extends javax.swing.JFrame {
         jButton4 = new javax.swing.JButton();
         jLabel9 = new javax.swing.JLabel();
         accOV = new javax.swing.JLabel();
+        jButton1 = new javax.swing.JButton();
         jPanel4 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
@@ -165,7 +177,7 @@ public class accountmanager extends javax.swing.JFrame {
         nav3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel6.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel6.setText("Profile");
+        jLabel6.setText("Member");
         nav3.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
         jPanel2.add(nav3, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 340, 170, 40));
@@ -247,7 +259,7 @@ public class accountmanager extends javax.swing.JFrame {
         nav5.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel11.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel11.setText("Member");
+        jLabel11.setText("Trainer");
         nav5.add(jLabel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
         jPanel2.add(nav5, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 410, 170, 40));
@@ -267,7 +279,7 @@ public class accountmanager extends javax.swing.JFrame {
         nav6.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel19.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel19.setText("Trainer");
+        jLabel19.setText("Profile");
         nav6.add(jLabel19, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
         jPanel2.add(nav6, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 480, 170, 40));
@@ -283,15 +295,15 @@ public class accountmanager extends javax.swing.JFrame {
         jPanel2.add(jLabel21, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 260, 50, 50));
 
         jLabel22.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Proofile.png"))); // NOI18N
-        jPanel2.add(jLabel22, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 330, 50, 50));
+        jPanel2.add(jLabel22, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 475, 50, 50));
 
         jLabel23.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel23.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Member.png"))); // NOI18N
-        jPanel2.add(jLabel23, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 400, 50, 50));
+        jPanel2.add(jLabel23, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 335, 50, 50));
 
         jLabel24.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel24.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Trainer.png"))); // NOI18N
-        jPanel2.add(jLabel24, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 470, 50, 50));
+        jPanel2.add(jLabel24, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 405, 50, 50));
 
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel12.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/dashBlogo.png"))); // NOI18N
@@ -302,6 +314,7 @@ public class accountmanager extends javax.swing.JFrame {
         jPanel1.setBackground(new java.awt.Color(255, 235, 150));
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        jLabel13.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
         jLabel13.setText("Accounts Manager");
         jPanel1.add(jLabel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, 300, -1));
 
@@ -323,7 +336,7 @@ public class accountmanager extends javax.swing.JFrame {
         ));
         jScrollPane2.setViewportView(usertable);
 
-        jPanel3.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 70, 920, 370));
+        jPanel3.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 70, 920, 380));
 
         jTextField1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -343,26 +356,42 @@ public class accountmanager extends javax.swing.JFrame {
         jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
         jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 34, -1, 20));
 
+        accOV.setFont(new java.awt.Font("Segoe UI Semibold", 0, 23)); // NOI18N
         accOV.setText("Accounts Overview");
-        jPanel3.add(accOV, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 30, -1, -1));
+        jPanel3.add(accOV, new org.netbeans.lib.awtextra.AbsoluteConstraints(17, 18, -1, -1));
 
-        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 230, 940, 450));
+        jButton1.setText("Activate Account");
+        jButton1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jButton1MouseClicked(evt);
+            }
+        });
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 14, -1, -1));
+
+        getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 210, 940, 460));
 
         jPanel4.setBackground(new java.awt.Color(255, 235, 150));
         jPanel4.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        jLabel1.setFont(new java.awt.Font("Segoe UI Semibold", 0, 16)); // NOI18N
         jLabel1.setText("Pending Accounts");
         jPanel4.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 20, -1, -1));
 
+        jLabel5.setFont(new java.awt.Font("Segoe UI Semibold", 0, 16)); // NOI18N
         jLabel5.setText("Total Accounts");
         jPanel4.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 20, -1, -1));
 
-        PA.setFont(new java.awt.Font("Tahoma", 1, 25)); // NOI18N
+        PA.setFont(new java.awt.Font("Segoe UI", 1, 25)); // NOI18N
         PA.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         PA.setToolTipText("");
         jPanel4.add(PA, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 60, 50, 40));
 
-        TA.setFont(new java.awt.Font("Tahoma", 1, 25)); // NOI18N
+        TA.setFont(new java.awt.Font("Segoe UI", 1, 25)); // NOI18N
         TA.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jPanel4.add(TA, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 60, 50, 40));
 
@@ -372,7 +401,7 @@ public class accountmanager extends javax.swing.JFrame {
         jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pendingaccounts.png"))); // NOI18N
         jPanel4.add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 50, 60, 50));
 
-        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 90, 940, 120));
+        getContentPane().add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 940, 120));
 
         pack();
         setLocationRelativeTo(null);
@@ -387,7 +416,7 @@ public class accountmanager extends javax.swing.JFrame {
     }//GEN-LAST:event_logoutMouseExited
 
     private void nav2MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav2MouseExited
-        nav2.setBackground(new Color(30,30,30));
+       
     }//GEN-LAST:event_nav2MouseExited
 
     private void logoutMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_logoutMouseEntered
@@ -395,10 +424,21 @@ public class accountmanager extends javax.swing.JFrame {
     }//GEN-LAST:event_logoutMouseEntered
 
     private void logoutMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_logoutMouseClicked
-        Session.getInstance().clearSession();
-        login lan = new login();
-        lan.setVisible(true);
-        this.dispose();
+        int response = javax.swing.JOptionPane.showConfirmDialog(
+            this, 
+            "Are you sure you want to log out?", 
+            "Confirm Logout", 
+            javax.swing.JOptionPane.YES_NO_OPTION, 
+            javax.swing.JOptionPane.QUESTION_MESSAGE
+        );
+
+        // 2. If the user clicked "Yes", proceed with logout
+        if (response == javax.swing.JOptionPane.YES_OPTION) {
+            Session.getInstance().clearSession();
+            login lan = new login();
+            lan.setVisible(true);
+            this.dispose();
+        }
     }//GEN-LAST:event_logoutMouseClicked
 
     private void nav1MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav1MouseExited
@@ -424,7 +464,7 @@ public class accountmanager extends javax.swing.JFrame {
     }//GEN-LAST:event_nav3MouseExited
 
     private void nav3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav3MouseClicked
-        profile prof = new profile();
+        memberMenu prof = new memberMenu();
         prof.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_nav3MouseClicked
@@ -440,7 +480,8 @@ public class accountmanager extends javax.swing.JFrame {
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
         getUsersData(); 
         loadAccountStatistics();
-        javax.swing.JOptionPane.showMessageDialog(this, "Table refreshed!");
+        TableDesign.statusColorByName(usertable, "Status");
+       
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void nav4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav4MouseClicked
@@ -458,7 +499,7 @@ public class accountmanager extends javax.swing.JFrame {
     }//GEN-LAST:event_nav4MouseExited
 
     private void nav5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseClicked
-        memberMenu mi = new memberMenu();
+        trainerMenu mi = new trainerMenu();
         mi.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_nav5MouseClicked
@@ -472,8 +513,8 @@ public class accountmanager extends javax.swing.JFrame {
     }//GEN-LAST:event_nav5MouseExited
 
     private void nav6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav6MouseClicked
-        trainerMenu mi = new trainerMenu();
-        mi.setVisible(true);
+        profile prof = new profile();
+        prof.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_nav6MouseClicked
 
@@ -484,6 +525,46 @@ public class accountmanager extends javax.swing.JFrame {
     private void nav6MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav6MouseExited
         nav6.setBackground(new Color(30,30,30));
     }//GEN-LAST:event_nav6MouseExited
+
+    private void jButton1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton1MouseClicked
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jButton1MouseClicked
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        
+        int rowIndex = usertable.getSelectedRow();
+    
+    if (rowIndex < 0) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Please select an account to activate.");
+        return;
+    }
+
+    // Convert view index to model index (important if the table is sorted/filtered)
+    int modelRow = usertable.convertRowIndexToModel(rowIndex);
+    
+    // Get ID from the first column (Index 0)
+    String id = usertable.getModel().getValueAt(modelRow, 0).toString();
+    String name = usertable.getModel().getValueAt(modelRow, 1).toString();
+
+    int confirm = javax.swing.JOptionPane.showConfirmDialog(this, 
+            "Activate account for " + name + "?", "Confirmation", 
+            javax.swing.JOptionPane.YES_NO_OPTION);
+
+    if (confirm == javax.swing.JOptionPane.YES_OPTION) {
+        config con = new config();
+        // Assuming your activateAccount method in config.java takes a String or Int
+        if (con.activateAccount(id)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Account Activated Successfully!");
+            
+            // Refresh table and stats
+            getUsersData();
+            loadAccountStatistics();
+            TableDesign.statusColorByName(usertable, "Status");
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Error activating account.");
+        }
+    }
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     
     public static void main(String args[]) {
@@ -516,6 +597,7 @@ public class accountmanager extends javax.swing.JFrame {
     private javax.swing.JLabel PA;
     private javax.swing.JLabel TA;
     private javax.swing.JLabel accOV;
+    private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton4;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;

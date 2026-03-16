@@ -9,6 +9,54 @@ import java.awt.Cursor;
 import elitegym.login;
 
 public class trainerProfile extends javax.swing.JFrame {
+    
+    public void loadLoggedInUserProfile() {
+        
+        // Get current session
+        Session session = Session.getInstance();
+
+        // Set full name and email from session
+        fullname.setText(session.getFullName() != null && !session.getFullName().isEmpty()
+                         ? session.getFullName()
+                         : "N/A");
+        email.setText(session.getEmail() != null && !session.getEmail().isEmpty()
+                      ? session.getEmail()
+                      : "N/A");
+
+        // Load additional profile info from DB
+        config conf = new config();
+        String[] profileData = conf.getLoggedInUserProfile(session.getEmail());
+
+        if (profileData != null && profileData.length >= 5) {
+            // profileData[0] = first name
+            // profileData[1] = last name
+            // profileData[2] = email
+            // profileData[3] = phone
+            // profileData[4] = password
+
+            // Phone number
+            phonenum.setText(profileData[3] != null && !profileData[3].isEmpty()
+                             ? profileData[3]
+                             : "N/A");
+
+            // Mask password manually (works in all Java versions)
+            String password = profileData[4] != null ? profileData[4] : "";
+            if (password.isEmpty()) {
+                pass.setText("N/A");
+            } else {
+                StringBuilder masked = new StringBuilder();
+                for (int i = 0; i < password.length(); i++) {
+                    masked.append("*");
+                }
+                pass.setText(masked.toString());
+            }
+
+        } else {
+            // Fallback if profile not loaded correctly
+            phonenum.setText("N/A");
+            pass.setText("********");
+        }
+}
    
     public trainerProfile(){
         Session session = Session.getInstance();
@@ -21,9 +69,8 @@ public class trainerProfile extends javax.swing.JFrame {
 
         initComponents();
         
-        String name = Session.getInstance().getFullName();
-        if(name.isEmpty()) name = "Trainer";
-        welcome.setText("Welcome " + name);
+        loadLoggedInUserProfile();
+        
         
         nav1.setOpaque(true);
         nav2.setOpaque(true);
@@ -68,7 +115,17 @@ public class trainerProfile extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         jLabel13 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
-        welcome = new javax.swing.JLabel();
+        fullname = new javax.swing.JLabel();
+        jLabel9 = new javax.swing.JLabel();
+        jLabel10 = new javax.swing.JLabel();
+        email = new javax.swing.JLabel();
+        jLabel17 = new javax.swing.JLabel();
+        phonenum = new javax.swing.JLabel();
+        jLabel11 = new javax.swing.JLabel();
+        pass = new javax.swing.JLabel();
+        editEmail = new javax.swing.JLabel();
+        editPhone = new javax.swing.JLabel();
+        editPassword = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -224,6 +281,7 @@ public class trainerProfile extends javax.swing.JFrame {
         jPanel1.setBackground(new java.awt.Color(255, 235, 150));
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        jLabel13.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
         jLabel13.setText("Profile");
         jPanel1.add(jLabel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, 300, -1));
 
@@ -232,9 +290,68 @@ public class trainerProfile extends javax.swing.JFrame {
         jPanel3.setBackground(new java.awt.Color(255, 235, 150));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        welcome.setFont(new java.awt.Font("Tahoma", 1, 24)); // NOI18N
-        welcome.setText("Welcome");
-        jPanel3.add(welcome, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 390, 50));
+        fullname.setFont(new java.awt.Font("Tahoma", 1, 24)); // NOI18N
+        fullname.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        fullname.setText("name");
+        jPanel3.add(fullname, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 200, 536, 30));
+
+        jLabel9.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        jLabel9.setText("Personal Information");
+        jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 270, -1, -1));
+
+        jLabel10.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jLabel10.setText("Email");
+        jPanel3.add(jLabel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 330, -1, -1));
+
+        email.setFont(new java.awt.Font("Segoe UI Semibold", 0, 18)); // NOI18N
+        email.setText("email");
+        jPanel3.add(email, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 350, -1, -1));
+
+        jLabel17.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jLabel17.setText("Phone Number");
+        jPanel3.add(jLabel17, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 390, -1, -1));
+
+        phonenum.setFont(new java.awt.Font("Segoe UI Semibold", 0, 18)); // NOI18N
+        phonenum.setText("phonenum");
+        jPanel3.add(phonenum, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 410, -1, -1));
+
+        jLabel11.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jLabel11.setText("Password");
+        jPanel3.add(jLabel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 460, -1, -1));
+
+        pass.setFont(new java.awt.Font("Segoe UI Semibold", 0, 18)); // NOI18N
+        pass.setText("password");
+        jPanel3.add(pass, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 480, -1, -1));
+
+        editEmail.setFont(new java.awt.Font("Monospaced", 1, 12)); // NOI18N
+        editEmail.setForeground(new java.awt.Color(30, 30, 30));
+        editEmail.setText("+Edit");
+        editEmail.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                editEmailMouseClicked(evt);
+            }
+        });
+        jPanel3.add(editEmail, new org.netbeans.lib.awtextra.AbsoluteConstraints(800, 350, -1, -1));
+
+        editPhone.setFont(new java.awt.Font("Monospaced", 1, 12)); // NOI18N
+        editPhone.setForeground(new java.awt.Color(30, 30, 30));
+        editPhone.setText("+Edit");
+        editPhone.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                editPhoneMouseClicked(evt);
+            }
+        });
+        jPanel3.add(editPhone, new org.netbeans.lib.awtextra.AbsoluteConstraints(800, 410, -1, -1));
+
+        editPassword.setFont(new java.awt.Font("Monospaced", 1, 12)); // NOI18N
+        editPassword.setForeground(new java.awt.Color(30, 30, 30));
+        editPassword.setText("+Edit");
+        editPassword.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                editPasswordMouseClicked(evt);
+            }
+        });
+        jPanel3.add(editPassword, new org.netbeans.lib.awtextra.AbsoluteConstraints(800, 480, -1, -1));
 
         getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 940, 590));
 
@@ -259,10 +376,21 @@ public class trainerProfile extends javax.swing.JFrame {
     }//GEN-LAST:event_logoutMouseEntered
 
     private void logoutMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_logoutMouseClicked
-        Session.getInstance().clearSession();
-        login lan = new login();
-        lan.setVisible(true);
-        this.dispose();
+        int response = javax.swing.JOptionPane.showConfirmDialog(
+            this, 
+            "Are you sure you want to log out?", 
+            "Confirm Logout", 
+            javax.swing.JOptionPane.YES_NO_OPTION, 
+            javax.swing.JOptionPane.QUESTION_MESSAGE
+        );
+
+        // 2. If the user clicked "Yes", proceed with logout
+        if (response == javax.swing.JOptionPane.YES_OPTION) {
+            Session.getInstance().clearSession();
+            login lan = new login();
+            lan.setVisible(true);
+            this.dispose();
+        }
     }//GEN-LAST:event_logoutMouseClicked
 
     private void nav1MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav1MouseExited
@@ -332,6 +460,44 @@ public class trainerProfile extends javax.swing.JFrame {
        
     }//GEN-LAST:event_nav5MouseExited
 
+    private void editEmailMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_editEmailMouseClicked
+
+        admin.crud.profileChangeEmail changeEmail = new admin.crud.profileChangeEmail();
+        changeEmail.setVisible(true);
+
+        // Refresh the profile data when the window is closed
+        changeEmail.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                loadLoggedInUserProfile();
+            }
+        });
+    }//GEN-LAST:event_editEmailMouseClicked
+
+    private void editPhoneMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_editPhoneMouseClicked
+        admin.crud.profileChangePhone changePhone = new admin.crud.profileChangePhone();
+        changePhone.setVisible(true);
+
+        changePhone.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                loadLoggedInUserProfile();
+            }
+        });
+    }//GEN-LAST:event_editPhoneMouseClicked
+
+    private void editPasswordMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_editPasswordMouseClicked
+        forgotPassword.profileChangePass changePass = new forgotPassword.profileChangePass();
+        changePass.setVisible(true);
+
+        changePass.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                loadLoggedInUserProfile();
+            }
+        });
+    }//GEN-LAST:event_editPasswordMouseClicked
+
     
     public static void main(String args[]) {
         
@@ -360,11 +526,19 @@ public class trainerProfile extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel editEmail;
+    private javax.swing.JLabel editPassword;
+    private javax.swing.JLabel editPhone;
+    private javax.swing.JLabel email;
+    private javax.swing.JLabel fullname;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
+    private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel3;
@@ -373,6 +547,7 @@ public class trainerProfile extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
@@ -382,6 +557,7 @@ public class trainerProfile extends javax.swing.JFrame {
     private javax.swing.JPanel nav3;
     private javax.swing.JPanel nav4;
     private javax.swing.JPanel nav5;
-    private javax.swing.JLabel welcome;
+    private javax.swing.JLabel pass;
+    private javax.swing.JLabel phonenum;
     // End of variables declaration//GEN-END:variables
 }

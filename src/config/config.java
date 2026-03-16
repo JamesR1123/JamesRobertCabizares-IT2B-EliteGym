@@ -5,6 +5,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import static javax.management.remote.JMXConnectorFactory.connect;
 import javax.swing.JOptionPane;
 import net.proteanit.sql.DbUtils;
 
@@ -442,7 +443,8 @@ public boolean validateRegister(
     // ================= GET ALL USERS (FOR JTABLE) =================
     public void getAllUsers(javax.swing.JTable table) {
 
-        String sql = "SELECT U_firstname AS 'First Name', " +
+        String sql = "SELECT U_id AS 'User ID',"+
+                     "U_firstname AS 'First Name', " +
                      "U_lastname AS 'Last Name', " +
                      "U_email AS 'Email', " +
                      "U_phone AS 'Phone', " +
@@ -516,7 +518,93 @@ public boolean validateRegister(
         return pending;
     }
     
+    public boolean updatePassword(String oldPass, String newPass, int userId) {
+    try {
+        // First, check if the old password is correct
+        String checkQuery = "SELECT * FROM tbl_accounts WHERE U_id = ? AND U_password = ?";
+        PreparedStatement pstCheck = connectDB().prepareStatement(checkQuery);
+        pstCheck.setInt(1, userId);
+        pstCheck.setString(2, oldPass);
+        ResultSet rs = pstCheck.executeQuery();
+
+        if (rs.next()) {
+            // If old password matches, perform the update
+            String updateQuery = "UPDATE tbl_accounts SET U_password = ? WHERE U_id = ?";
+            PreparedStatement pstUpdate = connectDB().prepareStatement(updateQuery);
+            pstUpdate.setString(1, newPass);
+            pstUpdate.setInt(2, userId);
+            
+            int rowsUpdated = pstUpdate.executeUpdate();
+            return rowsUpdated > 0;
+        } else {
+            return false; // Old password was incorrect
+        }
+    } catch (SQLException ex) {
+        System.out.println("Update Password Error: " + ex.getMessage());
+        return false;
+    }
+}
     
+    public boolean updateEmail(String newEmail, int id) {
+    try {
+        String query = "UPDATE tbl_accounts SET U_email = ? WHERE U_id = ?";
+        PreparedStatement pst = connectDB().prepareStatement(query);
+        pst.setString(1, newEmail);
+        pst.setInt(2, id);
+        
+        int rowsUpdated = pst.executeUpdate();
+        pst.close();
+        return rowsUpdated > 0;
+    } catch (SQLException ex) {
+        System.out.println("Error Updating Email: " + ex.getMessage());
+        return false;
+    }
+}
+    
+    public boolean updatePhone(String newPhone, int id) {
+    try {
+        String query = "UPDATE tbl_accounts SET U_phone = ? WHERE U_id = ?";
+        PreparedStatement pst = connectDB().prepareStatement(query);
+        pst.setString(1, newPhone);
+        pst.setInt(2, id);
+        
+        int rowsUpdated = pst.executeUpdate();
+        pst.close();
+        return rowsUpdated > 0;
+    } catch (SQLException ex) {
+        System.out.println("Error Updating Phone: " + ex.getMessage());
+        return false;
+    }
 
     
+    }
+
+    public boolean activateAccount(String userId) {
+    try {
+        // Replace 'users' and 'u_status' with your actual table and column names
+        String query = "UPDATE tbl_accounts SET u_status = 'Approved' WHERE U_id = ?";
+        java.sql.PreparedStatement pst = connectDB().prepareStatement(query);
+        pst.setString(1, userId);
+        
+        int rowsAffected = pst.executeUpdate();
+        return rowsAffected > 0;
+    } catch (java.sql.SQLException e) {
+        System.out.println("Activation Error: " + e.getMessage());
+        return false;
+    }
+}
+    
+    // ================= GET COUNT HELPER =================
+public String getCount(String query) {
+    try (Connection conn = connectDB();
+         PreparedStatement pst = conn.prepareStatement(query);
+         ResultSet rs = pst.executeQuery()) {
+        if (rs.next()) {
+            return String.valueOf(rs.getInt(1));
+        }
+    } catch (SQLException e) {
+        System.out.println("Error getting count: " + e.getMessage());
+    }
+    return "0";
+}
 }

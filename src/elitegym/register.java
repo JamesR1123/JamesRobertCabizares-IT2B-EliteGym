@@ -138,6 +138,16 @@ private boolean isValidDate(String dateStr) {
         jLabel10 = new javax.swing.JLabel();
         securityQuestion = new javax.swing.JComboBox<>();
         securityAnswer = new javax.swing.JTextField();
+        errorlabelCPass = new javax.swing.JLabel();
+        errorlabelFname = new javax.swing.JLabel();
+        errorlabelLname = new javax.swing.JLabel();
+        errorlabelPnum = new javax.swing.JLabel();
+        errorlabelEmail = new javax.swing.JLabel();
+        errorlabelBirth = new javax.swing.JLabel();
+        errorlabelSex = new javax.swing.JLabel();
+        errorlabelAcctype = new javax.swing.JLabel();
+        errorlabelSquestion = new javax.swing.JLabel();
+        errorlabelPass = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -245,6 +255,11 @@ private boolean isValidDate(String dateStr) {
                 birthdateActionPerformed(evt);
             }
         });
+        birthdate.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                birthdateKeyReleased(evt);
+            }
+        });
         jPanel2.add(birthdate, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 350, 200, 40));
 
         jLabel4.setForeground(new java.awt.Color(255, 255, 255));
@@ -341,6 +356,16 @@ private boolean isValidDate(String dateStr) {
             }
         });
         jPanel2.add(securityAnswer, new org.netbeans.lib.awtextra.AbsoluteConstraints(330, 470, 200, 40));
+        jPanel2.add(errorlabelCPass, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 700, 190, 20));
+        jPanel2.add(errorlabelFname, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 180, 190, 20));
+        jPanel2.add(errorlabelLname, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 180, 190, 20));
+        jPanel2.add(errorlabelPnum, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 270, 190, 20));
+        jPanel2.add(errorlabelEmail, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 270, 190, 20));
+        jPanel2.add(errorlabelBirth, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 390, 190, 20));
+        jPanel2.add(errorlabelSex, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 390, 190, 20));
+        jPanel2.add(errorlabelAcctype, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 490, 190, 20));
+        jPanel2.add(errorlabelSquestion, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 510, 190, 20));
+        jPanel2.add(errorlabelPass, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 610, 190, 20));
 
         jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 630, 830));
 
@@ -508,6 +533,10 @@ if (!isValidDate(birth)) {
         // TODO add your handling code here:
     }//GEN-LAST:event_securityAnswerActionPerformed
 
+    private void birthdateKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_birthdateKeyReleased
+        formatBirthdate();
+    }//GEN-LAST:event_birthdateKeyReleased
+
     /**
      * @param args the command line arguments
      */
@@ -549,6 +578,16 @@ if (!isValidDate(birth)) {
     private javax.swing.JPasswordField cpass;
     private javax.swing.JLabel cshowPass;
     private javax.swing.JTextField email2;
+    private javax.swing.JLabel errorlabelAcctype;
+    private javax.swing.JLabel errorlabelBirth;
+    private javax.swing.JLabel errorlabelCPass;
+    private javax.swing.JLabel errorlabelEmail;
+    private javax.swing.JLabel errorlabelFname;
+    private javax.swing.JLabel errorlabelLname;
+    private javax.swing.JLabel errorlabelPass;
+    private javax.swing.JLabel errorlabelPnum;
+    private javax.swing.JLabel errorlabelSex;
+    private javax.swing.JLabel errorlabelSquestion;
     private javax.swing.JTextField fname;
     private javax.swing.JLabel hidePass;
     private javax.swing.JButton jButton2;
