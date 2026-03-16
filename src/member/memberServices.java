@@ -47,7 +47,7 @@ public class memberServices extends javax.swing.JFrame {
         // ---------------- Apply table design ----------------
         TableDesign.applyModernStyle(serviceTable);
         
-        ButtonDesign.applyToAll(new JButton[]{jButton1});
+        ButtonDesign.applyToAll(new JButton[]{jButton1, jButton2});
         
       
         nav1.setOpaque(true);
@@ -91,7 +91,8 @@ public class memberServices extends javax.swing.JFrame {
                  "gs.service_name, gs.description, gs.duration, gs.price " +
                  "FROM gym_services gs " +
                  "LEFT JOIN tbl_accounts t ON gs.trainer_id = t.U_id " +
-                 "WHERE gs.service_id NOT IN ( " +
+                 "WHERE gs.status = 'Active' " +
+                 "AND gs.service_id NOT IN ( " +
                  "    SELECT service_id FROM member_services " +
                  "    WHERE member_id = ? " +
                  ")";
@@ -182,6 +183,7 @@ public class memberServices extends javax.swing.JFrame {
         jButton1 = new javax.swing.JButton();
         servSearch = new javax.swing.JTextField();
         jLabel9 = new javax.swing.JLabel();
+        jButton2 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -367,11 +369,19 @@ public class memberServices extends javax.swing.JFrame {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 30, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 30, -1, -1));
         jPanel3.add(servSearch, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 36, 230, 30));
 
         jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
         jPanel3.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(673, 41, -1, 20));
+
+        jButton2.setText("View Details");
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
+        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 30, -1, -1));
 
         getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 80, 940, 590));
 
@@ -460,48 +470,65 @@ public class memberServices extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
     int row = serviceTable.getSelectedRow();
+    
+    // Check if a row is actually selected
     if (row == -1) {
-        JOptionPane.showMessageDialog(null, "Select a service first!");
+        JOptionPane.showMessageDialog(this, "Select a service first!");
         return;
     }
 
-    int serviceId = (int) serviceTable.getValueAt(row, 0);
-    String serviceName = (String) serviceTable.getValueAt(row, 2);
-    double price = Double.parseDouble(serviceTable.getValueAt(row, 5).toString());
-    int memberId = Session.getInstance().getUserId();
+    // Convert view index to model index for accuracy after filtering
+    int modelRow = serviceTable.convertRowIndexToModel(row);
+    String serviceName = (String) serviceTable.getValueAt(modelRow, 2);
 
-    try (Connection conn = config.connectDB()) {
-        conn.setAutoCommit(false); // ensure both inserts happen together
+    // --- START OF VALIDATION ---
+    int confirm = JOptionPane.showConfirmDialog(
+        this, 
+        "Are you sure you want to avail: " + serviceName + "?", 
+        "Confirm Selection", 
+        JOptionPane.YES_NO_OPTION,
+        JOptionPane.QUESTION_MESSAGE
+    );
+    // --- END OF VALIDATION ---
 
-        // 1️⃣ Insert into member_services
-        String sql1 = "INSERT INTO member_services(member_id, service_id, trainer_id) " +
-                      "VALUES (?, ?, (SELECT trainer_id FROM gym_services WHERE service_id=?))";
-        PreparedStatement pst1 = conn.prepareStatement(sql1);
-        pst1.setInt(1, memberId);
-        pst1.setInt(2, serviceId);
-        pst1.setInt(3, serviceId);
-        pst1.executeUpdate();
+    if (confirm == JOptionPane.YES_OPTION) {
+        int serviceId = (int) serviceTable.getValueAt(modelRow, 0);
+        double price = Double.parseDouble(serviceTable.getValueAt(modelRow, 5).toString());
+        int memberId = Session.getInstance().getUserId();
 
-        // 2️⃣ Insert into transactions
-        String sql2 = "INSERT INTO transactions(member_id, service_id, trainer_id, service_name, amount, status) " +
-              "VALUES (?, ?, (SELECT trainer_id FROM gym_services WHERE service_id=?), ?, ?, ?)";
-        PreparedStatement pst2 = conn.prepareStatement(sql2);
-        pst2.setInt(1, memberId);
-        pst2.setInt(2, serviceId);
-        pst2.setInt(3, serviceId);        // used in SELECT trainer_id
-        pst2.setString(4, serviceName);
-        pst2.setDouble(5, price);
-        pst2.setString(6, "Pending");
-        pst2.executeUpdate();
+        try (Connection conn = config.connectDB()) {
+            conn.setAutoCommit(false); 
 
-        conn.commit();
+            // 1. Insert into member_services
+            String sql1 = "INSERT INTO member_services(member_id, service_id, trainer_id) " +
+                          "VALUES (?, ?, (SELECT trainer_id FROM gym_services WHERE service_id=?))";
+            PreparedStatement pst1 = conn.prepareStatement(sql1);
+            pst1.setInt(1, memberId);
+            pst1.setInt(2, serviceId);
+            pst1.setInt(3, serviceId);
+            pst1.executeUpdate();
 
-        JOptionPane.showMessageDialog(null, "Service availed successfully!");
-        loadServices(); // refresh the service table so this service disappears for this member
+            // 2. Insert into transactions
+            String sql2 = "INSERT INTO transactions(member_id, service_id, trainer_id, service_name, amount, status) " +
+                          "VALUES (?, ?, (SELECT trainer_id FROM gym_services WHERE service_id=?), ?, ?, ?)";
+            PreparedStatement pst2 = conn.prepareStatement(sql2);
+            pst2.setInt(1, memberId);
+            pst2.setInt(2, serviceId);
+            pst2.setInt(3, serviceId);
+            pst2.setString(4, serviceName);
+            pst2.setDouble(5, price);
+            pst2.setString(6, "Pending");
+            pst2.executeUpdate();
 
-    } catch (Exception e) {
-        e.printStackTrace();
-        JOptionPane.showMessageDialog(null, "Failed to avail service: " + e.getMessage());
+            conn.commit();
+
+            JOptionPane.showMessageDialog(this, "Service availed successfully!");
+            loadServices(); 
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        }
     }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -518,6 +545,63 @@ public class memberServices extends javax.swing.JFrame {
     private void nav5MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav5MouseExited
         nav5.setBackground(new Color(30,30,30));
     }//GEN-LAST:event_nav5MouseExited
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        int row = serviceTable.getSelectedRow();
+
+    if (row == -1) {
+        JOptionPane.showMessageDialog(this, "Please select a service from the table first!", "No Selection", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+
+    int modelRow = serviceTable.convertRowIndexToModel(row);
+    DefaultTableModel model = (DefaultTableModel) serviceTable.getModel();
+
+    String serviceID   = String.valueOf(model.getValueAt(modelRow, 0));
+    String trainer     = String.valueOf(model.getValueAt(modelRow, 1));
+    String serviceName = String.valueOf(model.getValueAt(modelRow, 2));
+    String description = String.valueOf(model.getValueAt(modelRow, 3));
+    String duration    = String.valueOf(model.getValueAt(modelRow, 4));
+    String price       = String.valueOf(model.getValueAt(modelRow, 5));
+
+    // Constructing the HTML with a "Description Box"
+    String message =
+        "<html>"
+        + "<div style='width:320px; padding:10px; font-family: sans-serif;'>"
+        + "<h2 style='text-align:center; color:#B8860B; margin-bottom:0;'> Service Details</h2>"
+        + "<p style='text-align:center; font-size:10px; color:gray; margin-top:2px;'>EliteGym Wellness Program</p>"
+        + "<hr color='#B8860B'>"
+        
+        // Using simple divs for a natural "Label : Data" flow
+        + "<div style='font-size:12px; margin-bottom: 5px;'>"
+        + "<b>Service ID :</b>&nbsp;&nbsp;" + serviceID + "<br>"
+        + "<b>Trainer :</b>&nbsp;&nbsp;" + trainer + "<br>"
+        + "<b>Duration :</b>&nbsp;&nbsp;" + duration + "</div>"
+        
+        + "<div style='margin-top:15px; margin-bottom:5px;'><b>Service Name:</b></div>"
+        + "<div style='font-size:14px; color:#303030; font-weight:bold;'>" + serviceName + "</div>"
+        
+        + "<div style='margin-top:10px; margin-bottom:5px;'><b>Description:</b></div>"
+        // Description Box with blue border as requested previously
+        + "<div style='background-color: #f9f9f9; border: 1px solid #3366FF; padding: 10px; border-radius: 2px;'>"
+        + "  <p style='width:280px; text-align:justify; font-size:11px; color:#111; margin:0; line-height:1.4;'>" 
+        +      description 
+        + "  </p>"
+        + "</div>"
+        
+        + "<div style='margin-top:15px; text-align:right;'>"
+        + "  <span style='font-size:12px;'>Price: </span>"
+        + "  <span style='font-size:18px; color:#2E7D32;'><b>₱ " + price + "</b></span>"
+        + "</div>"
+        
+        + "<br><hr color='#EEE'>"
+        + "<p style='text-align:center; font-size:9px; color:gray;'>EliteGym Management System</p>"
+        + "</div>"
+        + "</html>";
+
+    JOptionPane.showMessageDialog(this, message, "Service Information", JOptionPane.PLAIN_MESSAGE);
+
+    }//GEN-LAST:event_jButton2ActionPerformed
 
     
     public static void main(String args[]) {
@@ -548,6 +632,7 @@ public class memberServices extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;

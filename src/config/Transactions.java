@@ -153,22 +153,46 @@ public void loadTrainerTransactions(int trainerId, JTable table) {
 
     // Optionally update status (e.g., admin approves transaction)
     public boolean updateTransactionStatus(int transactionId, String newStatus) {
-        String sql = "UPDATE transactions SET status=? WHERE transaction_id=?";
+    String updateTxSql = "UPDATE transactions SET status=? WHERE transaction_id=?";
+    // This subquery finds the service_id associated with this specific transaction
+    String deactivateServiceSql = "UPDATE gym_services SET status = 'Inactive' " +
+                                  "WHERE service_id = (SELECT service_id FROM transactions WHERE transaction_id = ?)";
 
-        try (Connection conn = config.connectDB();
-             PreparedStatement pst = conn.prepareStatement(sql)) {
+    Connection conn = null;
+    try {
+        conn = config.connectDB();
+        conn.setAutoCommit(false); // Start manual transaction
 
-            pst.setString(1, newStatus);
-            pst.setInt(2, transactionId);
+        // 1. Update the Transaction status
+        try (PreparedStatement pstTx = conn.prepareStatement(updateTxSql)) {
+            pstTx.setString(1, newStatus);
+            pstTx.setInt(2, transactionId);
+            pstTx.executeUpdate();
+        }
 
-            int updated = pst.executeUpdate();
-            return updated > 0;
+        // 2. If status is 'Approved', deactivate the service automatically
+        if (newStatus.equalsIgnoreCase("Approved")) {
+            try (PreparedStatement pstSvc = conn.prepareStatement(deactivateServiceSql)) {
+                pstSvc.setInt(1, transactionId);
+                pstSvc.executeUpdate();
+            }
+        }
 
-        } catch (SQLException e) {
-            System.out.println("Error updating transaction status: " + e.getMessage());
-            return false;
+        conn.commit(); // Save changes to both tables
+        return true;
+
+    } catch (SQLException e) {
+        if (conn != null) {
+            try { conn.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
+        }
+        System.out.println("Error updating transaction status: " + e.getMessage());
+        return false;
+    } finally {
+        if (conn != null) {
+            try { conn.setAutoCommit(true); conn.close(); } catch (SQLException e) { e.printStackTrace(); }
         }
     }
+}
 
     // ---------------- DELETE ----------------
     // Only delete transactions for the logged-in user
