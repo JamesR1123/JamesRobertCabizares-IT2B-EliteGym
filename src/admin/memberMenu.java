@@ -29,6 +29,15 @@ public class memberMenu extends javax.swing.JFrame {
     }
         initComponents();
         
+           DefaultTableModel model = new DefaultTableModel();
+        model.setColumnIdentifiers(new String[]{
+            "ID", "First Name", "Last Name", "Sex", "Email", "Phone Number", "Birthdate", "Status"
+        });
+        membertable.setModel(model);
+
+        sorter = new javax.swing.table.TableRowSorter<>(model);
+        membertable.setRowSorter(sorter);
+        
         loadMembers(membertable);
         
         TableDesign.applyModernStyle(membertable);
@@ -51,9 +60,7 @@ public class memberMenu extends javax.swing.JFrame {
             nav5.setBackground(new java.awt.Color(255, 249, 196)); // Light Yellow
         jLabel10.setForeground(java.awt.Color.BLACK); // Dark text for contrast
         
-        // 1. Initialize the Sorter with the table's model
-        sorter = new javax.swing.table.TableRowSorter<>(membertable.getModel());
-        membertable.setRowSorter(sorter);
+        
 
         // 2. Add the DocumentListener to the search text field
         jTextField1.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
@@ -80,10 +87,8 @@ public class memberMenu extends javax.swing.JFrame {
     
     
       public void loadMembers(JTable table) {
-    DefaultTableModel model = new DefaultTableModel();
-    model.setColumnIdentifiers(new String[]{
-        "ID", "First Name", "Last Name", "Sex", "Email", "Phone Number", "Birthdate", "Status"
-    });
+   DefaultTableModel model = (DefaultTableModel) table.getModel();
+    model.setRowCount(0);
 
     String sql = "SELECT U_id, U_firstname, U_lastname, U_gender, U_email, U_phone, U_birthdate, U_status " +
                  "FROM tbl_accounts WHERE U_type = 'Member'";
@@ -108,7 +113,7 @@ public class memberMenu extends javax.swing.JFrame {
             });
             totalMembers++;
         }
-        table.setModel(model);
+       
         MEM.setText(String.valueOf(totalMembers));
 
     } catch (Exception e) {
@@ -550,7 +555,19 @@ public class memberMenu extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         admin.crud.addMember addFrame = new admin.crud.addMember();
-    
+    addFrame.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                loadMembers(membertable);
+                TableDesign.statusColorByName(membertable, "Status");
+            }
+
+            @Override
+            public void windowDeactivated(java.awt.event.WindowEvent e) {
+                loadMembers(membertable);
+                TableDesign.statusColorByName(membertable, "Status");
+            }
+        });
         // Optional: If you want to refresh the table automatically after 
         // closing the add window, you would ideally use a Modal Dialog.
         addFrame.setVisible(true);

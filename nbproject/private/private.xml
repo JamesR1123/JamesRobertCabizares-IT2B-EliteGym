@@ -3,14 +3,16 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/member/memberProfile.java</file>
-            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/member/memberServices.java</file>
-            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/member/memberTransaction.java</file>
-            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/trainer/trainerTransaction.java</file>
-            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/config/Transactions.java</file>
-            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/member/memberPayment.java</file>
-            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/config/Session.java</file>
-            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/member/memberDashB.java</file>
+            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/gymServices/crud/addServicesTrainer.java</file>
+            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/gymServices/crud/editServicesTrainer.java</file>
+            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/gymServices/crud/addServicesAdmin.java</file>
+            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/elitegym/login.java</file>
+            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/trainer/trainerServices.java</file>
+            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/forgotPassword/verification.java</file>
+            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/admin/dashboard.java</file>
+            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/admin/gymServices.java</file>
+            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/gymServices/crud/editServicesAdmin.java</file>
+            <file>file:/C:/Users/Dell/Desktop/gym/EliteGym/src/config/Services.java</file>
         </group>
     </open-files>
 </project-private>

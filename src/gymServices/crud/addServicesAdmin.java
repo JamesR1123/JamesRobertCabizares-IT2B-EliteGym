@@ -41,28 +41,44 @@ private void loadTrainers() {
 }
 
 private int parseDuration(String text) throws NumberFormatException {
-    if (!isValidDuration(text)) {
-        throw new NumberFormatException("Invalid duration format");
+    text = text.toLowerCase().trim();
+    
+    // If it's just a raw number (e.g., "45"), return it directly
+    if (text.matches("^\\d+$")) {
+        return Integer.parseInt(text);
     }
 
     int totalMinutes = 0;
-    text = text.toLowerCase().trim();
-    String[] parts = text.split("\\s+");
+    // Regex to find numbers followed by units (e.g., "1" followed by "hour")
+    java.util.regex.Pattern p = java.util.regex.Pattern.compile("(\\d+)\\s*(hour|hr|minute|min)s?");
+    java.util.regex.Matcher m = p.matcher(text);
 
-    for (int i = 0; i < parts.length; i++) {
-        if (parts[i].contains("hour")) {
-            totalMinutes += Integer.parseInt(parts[i - 1]) * 60;
-        } else if (parts[i].contains("minute")) {
-            totalMinutes += Integer.parseInt(parts[i - 1]);
+    boolean found = false;
+    while (m.find()) {
+        found = true;
+        int value = Integer.parseInt(m.group(1));
+        String unit = m.group(2);
+
+        if (unit.startsWith("h")) {
+            totalMinutes += value * 60;
+        } else if (unit.startsWith("m")) {
+            totalMinutes += value;
         }
+    }
+
+    if (!found) {
+        throw new NumberFormatException("Invalid format");
     }
 
     return totalMinutes;
 }
 
+   
+
 private boolean isValidDuration(String text) {
     text = text.trim().toLowerCase();
-    String regex = "^(\\d+)\\s+hour(s)?(\\s+(\\d+)\\s+minute(s)?)?$";
+    // Allows raw numbers OR patterns like "1 hour", "45 mins", "1h 30m"
+    String regex = "^(\\d+\\s*(hour|hr|minute|min)s?\\s*)+$|\\d+";
     return text.matches(regex);
 }
 
@@ -155,47 +171,41 @@ private boolean isValidDuration(String text) {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-                                      
-        String selectedTrainer = (String) trainerComboBox.getSelectedItem();
-    if (selectedTrainer == null || selectedTrainer.equals("ID | Trainer Name") || selectedTrainer.equals("(Choose a Trainer)")) {
-        JOptionPane.showMessageDialog(this, "Please select a trainer for this service.");
+      String selectedTrainer = (String) trainerComboBox.getSelectedItem();
+    if (selectedTrainer == null || selectedTrainer.contains("Choose") || selectedTrainer.equals("ID | Trainer Name")) {
+        JOptionPane.showMessageDialog(this, "Please select a trainer.");
         return;
     }
 
     int trainerId = Integer.parseInt(selectedTrainer.split(" - ")[0]);
     String name = servicename.getText().trim();
     String desc = serviceDes.getText().trim();
-    String dur = duration.getText().trim();
+    String durText = duration.getText().trim();
     String priceStr = price.getText().trim();
 
-    if (name.isEmpty() || desc.isEmpty() || dur.isEmpty() || priceStr.isEmpty()) {
+    if (name.isEmpty() || desc.isEmpty() || durText.isEmpty() || priceStr.isEmpty()) {
         JOptionPane.showMessageDialog(this, "Please fill in all fields.");
         return;
     }
 
-    // Validate duration format
-    if (!isValidDuration(dur)) {
-        JOptionPane.showMessageDialog(this, "Duration must be in the format: 'X hour Y minutes', e.g., '1 hour 30 minutes'.");
-        return;
-    }
+        try {
+        int totalMinutes = parseDuration(durText);
 
-    // Optional: convert duration to minutes for database insertion
-    int totalMinutes;
-    try {
-        totalMinutes = parseDuration(dur);
+        // Validate price but KEEP it as String
+        Double.parseDouble(priceStr); 
+
+        Services svc = new Services();
+
+        if (svc.addService(name, desc, totalMinutes, priceStr, trainerId)) {
+            JOptionPane.showMessageDialog(this, "Service added successfully!");
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Failed to add service.");
+        }
+
     } catch (NumberFormatException e) {
-        JOptionPane.showMessageDialog(this, "Invalid duration. Please use format like '2 hours 15 minutes'.");
-        return;
+        JOptionPane.showMessageDialog(this, "Invalid duration or price format.");
     }
-
-    Services svc = new Services();
-    if (svc.addService(name, desc, dur, priceStr, trainerId)) { // send totalMinutes instead of raw text
-        JOptionPane.showMessageDialog(this, "Service added successfully!");
-        this.dispose();
-    } else {
-        JOptionPane.showMessageDialog(this, "Failed to add service.");
-    }
-
 
     }//GEN-LAST:event_jButton1ActionPerformed
 

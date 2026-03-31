@@ -473,7 +473,9 @@ public class memberPayment extends javax.swing.JFrame {
     }//GEN-LAST:event_nav1MouseEntered
 
     private void nav1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav1MouseClicked
-   
+        memberDashB me = new memberDashB();
+        me.setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_nav1MouseClicked
 
     private void nav2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_nav2MouseClicked

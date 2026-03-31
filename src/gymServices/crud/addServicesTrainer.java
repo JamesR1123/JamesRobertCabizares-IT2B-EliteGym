@@ -17,8 +17,84 @@ public class addServicesTrainer extends javax.swing.JFrame {
         initComponents();
         
     }
-
     
+    private int parseDuration(String text) throws NumberFormatException {
+    text = text.toLowerCase().trim();
+
+    if (text.matches("^\\d+$")) {
+        return Integer.parseInt(text);
+    }
+
+    int totalMinutes = 0;
+
+    java.util.regex.Pattern p = java.util.regex.Pattern.compile("(\\d+)\\s*(hour|hr|minute|min)s?");
+    java.util.regex.Matcher m = p.matcher(text);
+
+    boolean found = false;
+
+    while (m.find()) {
+        found = true;
+        int value = Integer.parseInt(m.group(1));
+        String unit = m.group(2);
+
+        if (unit.startsWith("h")) {
+            totalMinutes += value * 60;
+        } else {
+            totalMinutes += value;
+        }
+    }
+
+    if (!found) {
+        throw new NumberFormatException("Invalid format");
+    }
+
+    return totalMinutes;
+}
+
+
+    private String formatDuration(String input) {
+    input = input.toLowerCase().trim();
+    int totalMinutes = 0;
+
+    try {
+        if (input.contains("hour") || input.contains("hr")) {
+            // Split by "hour" or "hr" to get the hour part and the minute part
+            String[] parts = input.split("h"); // Splits at 'h' in 'hour' or 'hr'
+            
+            // Get the hour number
+            String hourPart = parts[0].replaceAll("[^0-9]", "");
+            if (!hourPart.isEmpty()) {
+                totalMinutes += Integer.parseInt(hourPart) * 60;
+            }
+            
+            // Get the minute number from the second part (if it exists)
+            if (parts.length > 1) {
+                String minPart = parts[1].replaceAll("[^0-9]", "");
+                if (!minPart.isEmpty()) {
+                    totalMinutes += Integer.parseInt(minPart);
+                }
+            }
+        } else {
+            // If no "hour" keyword, treat the whole thing as minutes
+            String numericOnly = input.replaceAll("[^0-9]", "");
+            if (numericOnly.isEmpty()) return input;
+            totalMinutes = Integer.parseInt(numericOnly);
+        }
+
+        // --- Now format it back for the Table ---
+        int hours = totalMinutes / 60;
+        int mins = totalMinutes % 60;
+
+        if (hours > 0) {
+            return (mins > 0) ? hours + " hr " + mins + " mins" : hours + " hr";
+        } else {
+            return totalMinutes + " mins";
+        }
+        
+    } catch (Exception e) {
+        return input; // Fallback to original text if something goes wrong
+    }
+}
 
         
 
@@ -109,27 +185,36 @@ public class addServicesTrainer extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
 
-        String name = servicename.getText().trim();
-        String desc = serviceDes.getText().trim();
-        String dur = duration.getText().trim();
-        String priceStr = price.getText().trim();
+            String name = servicename.getText().trim();
+         String desc = serviceDes.getText().trim();
+         String rawDur = duration.getText().trim();
+         String priceStr = price.getText().trim();
 
-        if(name.isEmpty() || desc.isEmpty() || dur.isEmpty() || priceStr.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please fill in all fields.");
-            return;
-        }
+         if(name.isEmpty() || desc.isEmpty() || rawDur.isEmpty() || priceStr.isEmpty()) {
+             JOptionPane.showMessageDialog(this, "Please fill in all fields.");
+             return;
+         }
 
-        // 🔥 Automatically get logged-in trainer ID
-        int trainerId = Session.getInstance().getUserId();
-        System.out.println("Logged Trainer ID: " + trainerId);
+         try {
+             int totalMinutes = parseDuration(rawDur);
 
-        Services svc = new Services();
-        if(svc.addService(name, desc, dur, priceStr, trainerId)) {
-            JOptionPane.showMessageDialog(this, "Service added successfully!");
-            this.dispose();
-        } else {
-            JOptionPane.showMessageDialog(this, "Failed to add service.");
-        }
+             // Validate price only
+             Double.parseDouble(priceStr);
+
+             int trainerId = Session.getInstance().getUserId();
+
+             Services svc = new Services();
+
+             if(svc.addService(name, desc, totalMinutes, priceStr, trainerId)) {
+                 JOptionPane.showMessageDialog(this, "Service added successfully!");
+                 this.dispose();
+             } else {
+                 JOptionPane.showMessageDialog(this, "Failed to add service.");
+             }
+
+         } catch (NumberFormatException e) {
+             JOptionPane.showMessageDialog(this, "Invalid duration or price format!");
+         }
 
     }//GEN-LAST:event_jButton1ActionPerformed
 

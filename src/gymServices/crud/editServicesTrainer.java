@@ -51,30 +51,54 @@ public class editServicesTrainer extends javax.swing.JFrame {
     }
 
     private int parseDuration(String text) throws NumberFormatException {
-    if (!isValidDuration(text)) {
-        throw new NumberFormatException("Invalid format");
-    }
-
-    int totalMinutes = 0;
     text = text.toLowerCase().trim();
+    int totalMinutes = 0;
+
+    // Split the text into parts (e.g., "1", "hour", "30", "minutes")
     String[] parts = text.split("\\s+");
 
+    boolean foundValue = false;
+
     for (int i = 0; i < parts.length; i++) {
-        if (parts[i].contains("hour")) {
-            totalMinutes += Integer.parseInt(parts[i - 1]) * 60;
-        } else if (parts[i].contains("minute")) {
-            totalMinutes += Integer.parseInt(parts[i - 1]);
+        try {
+            // Check if the current part is a number
+            int value = Integer.parseInt(parts[i]);
+            
+            // Look ahead to see if the next word is 'hour' or 'minute'
+            if (i + 1 < parts.length) {
+                String unit = parts[i + 1];
+                if (unit.contains("hour") || unit.contains("hr")) {
+                    totalMinutes += value * 60;
+                    foundValue = true;
+                } else if (unit.contains("minute") || unit.contains("min")) {
+                    totalMinutes += value;
+                    foundValue = true;
+                }
+            }
+        } catch (NumberFormatException e) {
+            // Not a number, just move to the next part
+            continue;
         }
+    }
+
+    // Fallback: If no keywords were found, but it's just a number (e.g., "45")
+    if (!foundValue && text.replaceAll("[^0-9]", "").length() > 0) {
+        totalMinutes = Integer.parseInt(text.replaceAll("[^0-9]", ""));
+    } else if (!foundValue) {
+        throw new NumberFormatException("Invalid Format");
     }
 
     return totalMinutes;
 }
+
+    
     
     private boolean isValidDuration(String text) {
-    // Trim and normalize
     text = text.trim().toLowerCase();
-    // Regex: start -> 1 or more digits -> 'hour' or 'hours' -> optional space and digits -> 'minute(s)' -> end
-    String regex = "^(\\d+)\\s+hour(s)?(\\s+(\\d+)\\s+minute(s)?)?$";
+    
+    // Updated Regex: 
+    // Allows: "1 hour", "45 minutes", "1 hour 30 mins", "90"
+    String regex = "^(\\d+\\s*(hour|hr|minute|min)s?\\s*)+$|\\d+";
     return text.matches(regex);
 }
 
@@ -166,51 +190,55 @@ public class editServicesTrainer extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         
-        String name = servicename.getText().trim();
-        String desc = serviceDes.getText().trim();
-        String priceStr = price.getText().trim();
-        String durationText = duration.getText().trim();
+       String name = servicename.getText().trim();
+    String desc = serviceDes.getText().trim();
+    String priceStr = price.getText().trim();
+    String durationText = duration.getText().trim();
 
-        if (name.isEmpty() || desc.isEmpty() || priceStr.isEmpty() || durationText.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please fill in all fields.");
-            return;
-        }
+    // 1. Check for empty fields
+    if (name.isEmpty() || desc.isEmpty() || priceStr.isEmpty() || durationText.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Please fill in all fields.");
+        return;
+    }
 
-        int totalMinutes;
-        try {
-            totalMinutes = parseDuration(durationText);
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Duration must be in correct format, e.g., '2 hours 30 minutes'.");
-            return;
-        }
+    // 2. Parse the duration text into total minutes
+    int totalMinutes;
+    try {
+        totalMinutes = parseDuration(durationText);
+    } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(this, "Invalid duration! Use '45 minutes', '1 hour', or '1hr 30m'.");
+        return;
+    }
 
-    // Existing database update logic...
+    // 3. Database Update
+    String sql = "UPDATE gym_services SET service_name = ?, description = ?, duration = ?, price = ? WHERE service_id = ?";
+    
+    try (Connection conn = connectDB();
+         PreparedStatement pst = conn.prepareStatement(sql)) {
 
-        try (Connection conn = connectDB()) {
-            String sql = "UPDATE gym_services SET service_name = ?, description = ?, duration = ?, price = ? WHERE service_id = ?";
-            PreparedStatement pst = conn.prepareStatement(sql);
-            pst.setString(1, name);
-            pst.setString(2, desc);
-            pst.setInt(3, totalMinutes);
-            pst.setString(4, priceStr);
-            pst.setInt(5, serviceId);
+        pst.setString(1, name);
+        pst.setString(2, desc);
+        pst.setInt(3, totalMinutes); // Saves as raw integer (e.g., 45)
+        pst.setString(4, priceStr);
+        pst.setInt(5, serviceId);
 
-            int updated = pst.executeUpdate();
-            if (updated > 0) {
-                JOptionPane.showMessageDialog(this, "Service updated successfully!");
-                if (parent != null) {
-                    parent.loadTrainerServices();
-                }
-                dispose();
-            } else {
-                JOptionPane.showMessageDialog(this, "Failed to update service.");
+        int updated = pst.executeUpdate();
+        if (updated > 0) {
+            JOptionPane.showMessageDialog(this, "Service updated successfully!");
+            
+            // Auto-refresh the parent table if it exists
+            if (parent != null) {
+                parent.loadTrainerServices();
             }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Failed to update service. ID not found.");
         }
-        
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        JOptionPane.showMessageDialog(this, "Database Error: " + e.getMessage());
+    }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jLabel1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel1MouseClicked

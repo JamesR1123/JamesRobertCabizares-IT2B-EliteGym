@@ -23,7 +23,7 @@ public class config {
         Connection con = null;
         try {
             Class.forName("org.sqlite.JDBC");
-            con = DriverManager.getConnection("jdbc:sqlite:gym.db");
+            con = DriverManager.getConnection("jdbc:sqlite:elitegym.db");
             System.out.println("Connection Successful");
         } catch (Exception e) {
             System.out.println("Connection Failed: " + e);

@@ -11,7 +11,7 @@ import javax.swing.table.DefaultTableModel;
 public class Services {
 
     // Add a new service
-    public boolean addService(String name, String description, String duration, String priceStr, int trainerId) {
+    public boolean addService(String name, String description, int duration, String priceStr, int trainerId) {
         double price = 0;
         try {
             price = Double.parseDouble(priceStr);
@@ -29,7 +29,7 @@ public class Services {
 
             pst.setString(1, name);
             pst.setString(2, description);
-            pst.setString(3, duration);
+            pst.setInt(3, duration);
             pst.setDouble(4, price);
             pst.setInt(5, trainerId);
             pst.setString(6, "Active");

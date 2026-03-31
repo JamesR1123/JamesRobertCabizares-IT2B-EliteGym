@@ -109,22 +109,45 @@ public class editServicesAdmin extends javax.swing.JFrame {
     }
 
     // Helper: Parse "X hour(s) Y minute(s)" into total minutes
-    private int parseDuration(String text) throws NumberFormatException {
-        int totalMinutes = 0;
-        text = text.toLowerCase().replaceAll(",", "").trim();
-        if (text.isEmpty()) throw new NumberFormatException();
-
-        String[] parts = text.split(" ");
-        for (int i = 0; i < parts.length; i++) {
-            if (parts[i].contains("hour")) {
-                totalMinutes += Integer.parseInt(parts[i-1]) * 60;
-            } else if (parts[i].contains("minute")) {
-                totalMinutes += Integer.parseInt(parts[i-1]);
-            }
-        }
-        if (totalMinutes <= 0) throw new NumberFormatException();
-        return totalMinutes;
+   private int parseDuration(String text) throws NumberFormatException {
+    text = text.toLowerCase().trim();
+    
+    // If it's just a raw number (e.g., "45"), return it directly
+    if (text.matches("^\\d+$")) {
+        return Integer.parseInt(text);
     }
+
+    int totalMinutes = 0;
+    // Regex to find numbers followed by units (e.g., "1" followed by "hour")
+    java.util.regex.Pattern p = java.util.regex.Pattern.compile("(\\d+)\\s*(hour|hr|minute|min)s?");
+    java.util.regex.Matcher m = p.matcher(text);
+
+    boolean found = false;
+    while (m.find()) {
+        found = true;
+        int value = Integer.parseInt(m.group(1));
+        String unit = m.group(2);
+
+        if (unit.startsWith("h")) {
+            totalMinutes += value * 60;
+        } else if (unit.startsWith("m")) {
+            totalMinutes += value;
+        }
+    }
+
+    if (!found) {
+        throw new NumberFormatException("Invalid format");
+    }
+
+    return totalMinutes;
+}
+   
+   private boolean isValidDuration(String text) {
+    text = text.trim().toLowerCase();
+    // Allows raw numbers OR patterns like "1 hour", "45 mins", "1h 30m"
+    String regex = "^(\\d+\\s*(hour|hr|minute|min)s?\\s*)+$|\\d+";
+    return text.matches(regex);
+}
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents

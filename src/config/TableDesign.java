@@ -1,13 +1,17 @@
 package config;
 
 import java.awt.*;
+import java.util.Vector;
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 
 public class TableDesign {
 
     public static void applyModernStyle(JTable table) {
+        
+        normalizeDefaultTableModel(table);
         table.setRowHeight(30);
         table.setFillsViewportHeight(true);
         table.setShowGrid(true);
@@ -66,6 +70,10 @@ public class TableDesign {
 
 
     public static void statusColor(JTable table, int columnIndex) {
+        
+        normalizeDefaultTableModel(table);
+        
+        
         if (columnIndex < 0 || columnIndex >= table.getColumnCount()) return;
 
         table.getColumnModel().getColumn(columnIndex).setCellRenderer(new DefaultTableCellRenderer() {
@@ -110,4 +118,35 @@ public class TableDesign {
         }
         System.out.println("Warning: Column '" + colName + "' not found.");
     }
+    
+     private static void normalizeDefaultTableModel(JTable table) {
+        if (!(table.getModel() instanceof DefaultTableModel)) return;
+
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+        int columnCount = model.getColumnCount();
+        @SuppressWarnings("rawtypes")
+        Vector data = model.getDataVector();
+        boolean fixed = false;
+
+        for (int i = 0; i < data.size(); i++) {
+            Object rowObj = data.get(i);
+            if (!(rowObj instanceof Vector)) continue;
+
+            @SuppressWarnings("rawtypes")
+            Vector row = (Vector) rowObj;
+
+            while (row.size() < columnCount) {
+                row.add(null);
+                fixed = true;
+            }
+
+            while (row.size() > columnCount) {
+                row.remove(row.size() - 1);
+                fixed = true;
+            }
+        }
+
+        if (fixed) model.fireTableDataChanged();
+    }
 }
+

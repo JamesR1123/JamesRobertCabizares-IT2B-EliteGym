@@ -151,19 +151,49 @@ public class trainerServices extends javax.swing.JFrame {
     }
 
 
-private String formatDuration(String duration) {
-        try {
-            int totalMinutes = Integer.parseInt(duration);
-            int hours = totalMinutes / 60;
-            int minutes = totalMinutes % 60;
-            String result = "";
-            if (hours > 0) result += hours + " hr ";
-            if (minutes > 0) result += minutes + " min";
-            return result.trim();
-        } catch (NumberFormatException e) {
-            return duration; // fallback if parsing fails
+private String formatDuration(String input) {
+    input = input.toLowerCase().trim();
+    int totalMinutes = 0;
+
+    try {
+        if (input.contains("hour") || input.contains("hr")) {
+            // Split by "hour" or "hr" to get the hour part and the minute part
+            String[] parts = input.split("h"); // Splits at 'h' in 'hour' or 'hr'
+            
+            // Get the hour number
+            String hourPart = parts[0].replaceAll("[^0-9]", "");
+            if (!hourPart.isEmpty()) {
+                totalMinutes += Integer.parseInt(hourPart) * 60;
+            }
+            
+            // Get the minute number from the second part (if it exists)
+            if (parts.length > 1) {
+                String minPart = parts[1].replaceAll("[^0-9]", "");
+                if (!minPart.isEmpty()) {
+                    totalMinutes += Integer.parseInt(minPart);
+                }
+            }
+        } else {
+            // If no "hour" keyword, treat the whole thing as minutes
+            String numericOnly = input.replaceAll("[^0-9]", "");
+            if (numericOnly.isEmpty()) return input;
+            totalMinutes = Integer.parseInt(numericOnly);
         }
+
+        // --- Now format it back for the Table ---
+        int hours = totalMinutes / 60;
+        int mins = totalMinutes % 60;
+
+        if (hours > 0) {
+            return (mins > 0) ? hours + " hr " + mins + " mins" : hours + " hr";
+        } else {
+            return totalMinutes + " mins";
+        }
+        
+    } catch (Exception e) {
+        return input; // Fallback to original text if something goes wrong
     }
+}
         
     
    

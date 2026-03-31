@@ -29,6 +29,16 @@ public class trainerMenu extends javax.swing.JFrame {
     }
         initComponents();
         
+         DefaultTableModel model = new DefaultTableModel();
+        model.setColumnIdentifiers(new String[]{
+            "ID", "First Name", "Last Name", "Sex",
+            "Email", "Phone Number", "Birthdate", "Status"
+        });
+        trainertable.setModel(model);
+
+        sorter = new javax.swing.table.TableRowSorter<>(model);
+        trainertable.setRowSorter(sorter);
+        
         loadTrainers(trainertable);
         
         TableDesign.applyModernStyle(trainertable);
@@ -51,10 +61,7 @@ public class trainerMenu extends javax.swing.JFrame {
             nav6.setBackground(new java.awt.Color(255, 249, 196)); // Light Yellow
         jLabel11.setForeground(java.awt.Color.BLACK); // Dark text for contrast
         
-        // 1. Initialize the Sorter with the table's model
-        sorter = new javax.swing.table.TableRowSorter<>(trainertable.getModel());
-        trainertable.setRowSorter(sorter);
-        
+      
         // 2. Add the DocumentListener to the search text field
         jTextField1.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override
@@ -79,11 +86,8 @@ public class trainerMenu extends javax.swing.JFrame {
         }
     
     public void loadTrainers(JTable table) {
-        DefaultTableModel model = new DefaultTableModel();
-        model.setColumnIdentifiers(new String[]{
-            "ID", "First Name", "Last Name", "Sex",
-            "Email", "Phone Number", "Birthdate", "Status"
-        });
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+        model.setRowCount(0);
 
         int totalTrainers = 0;
 
@@ -110,7 +114,7 @@ public class trainerMenu extends javax.swing.JFrame {
                 totalTrainers++;
             }
 
-            table.setModel(model);
+          
 
             rs.close();
             pst.close();
@@ -412,6 +416,11 @@ public class trainerMenu extends javax.swing.JFrame {
         jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 20, -1, -1));
 
         jButton4.setText("Refresh");
+        jButton4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton4ActionPerformed(evt);
+            }
+        });
         jPanel3.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, -1, -1));
 
         jLabel21.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
@@ -534,19 +543,34 @@ public class trainerMenu extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         addTrainer add = new addTrainer();
+         add.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                loadTrainers(trainertable);
+                TableDesign.statusColorByName(trainertable, "Status");
+            }
+
+            @Override
+            public void windowDeactivated(java.awt.event.WindowEvent e) {
+                loadTrainers(trainertable);
+                TableDesign.statusColorByName(trainertable, "Status");
+            }
+        });
         add.setVisible(true);
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        int row = trainertable.getSelectedRow();
-        if (row >= 0) {
-            String id = trainertable.getValueAt(row, 0).toString();
-            String firstname = trainertable.getValueAt(row, 1).toString();
-            String lastname = trainertable.getValueAt(row, 2).toString();
-            String phone = trainertable.getValueAt(row, 5).toString();
-            String email = trainertable.getValueAt(row, 4).toString();
-            String birthdate = trainertable.getValueAt(row, 6).toString();
+         int viewRow = trainertable.getSelectedRow();
+        if (viewRow >= 0) {
+            int modelRow = trainertable.convertRowIndexToModel(viewRow);
 
+            String id = trainertable.getModel().getValueAt(modelRow, 0).toString();
+            String firstname = trainertable.getModel().getValueAt(modelRow, 1).toString();
+            String lastname = trainertable.getModel().getValueAt(modelRow, 2).toString();
+            String phone = trainertable.getModel().getValueAt(modelRow, 5).toString();
+            String email = trainertable.getModel().getValueAt(modelRow, 4).toString();
+            String birthdate = trainertable.getModel().getValueAt(modelRow, 6).toString();
+            
             admin.crud.editTrainer editFrame = new admin.crud.editTrainer(
                     id, firstname, lastname, phone, email, birthdate
             );
@@ -555,6 +579,12 @@ public class trainerMenu extends javax.swing.JFrame {
             javax.swing.JOptionPane.showMessageDialog(this, "Please select a row to edit.");
         }
     }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+         loadTrainers(trainertable);
+        TableDesign.statusColorByName(trainertable, "Status");
+    
+    }//GEN-LAST:event_jButton4ActionPerformed
 
     
     public static void main(String args[]) {
