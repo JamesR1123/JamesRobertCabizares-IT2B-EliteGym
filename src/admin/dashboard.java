@@ -51,8 +51,11 @@ public class dashboard extends javax.swing.JFrame {
     totalService.setText(conf.getCount("SELECT COUNT(*) FROM gym_services"));
     
     // Service Statuses (Assuming columns s_status exist in tbl_services)
-    totalActiveServ.setText(conf.getCount("SELECT COUNT(*) FROM gym_services WHERE status = 'Active'"));
+    totalRevenue.setText("₱" + conf.getAmount(
+            "SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE status = 'Approved'"
+    ));
     totalIactiveServ.setText(conf.getCount("SELECT COUNT(*) FROM gym_services WHERE status = 'Inactive'"));
+    
 }
     
    
@@ -102,7 +105,7 @@ public class dashboard extends javax.swing.JFrame {
         jLabel31 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         jLabel17 = new javax.swing.JLabel();
-        totalActiveServ = new javax.swing.JLabel();
+        totalRevenue = new javax.swing.JLabel();
         jLabel29 = new javax.swing.JLabel();
         jPanel11 = new javax.swing.JPanel();
         jLabel18 = new javax.swing.JLabel();
@@ -116,6 +119,10 @@ public class dashboard extends javax.swing.JFrame {
         jLabel7 = new javax.swing.JLabel();
         totalService = new javax.swing.JLabel();
         jLabel26 = new javax.swing.JLabel();
+        jPanel14 = new javax.swing.JPanel();
+        jLabel32 = new javax.swing.JLabel();
+        totalActiveServ1 = new javax.swing.JLabel();
+        jLabel33 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
 
@@ -364,17 +371,17 @@ public class dashboard extends javax.swing.JFrame {
         jPanel10.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel17.setFont(new java.awt.Font("Segoe UI Semibold", 0, 16)); // NOI18N
-        jLabel17.setText("Active Services");
+        jLabel17.setText("Total Revenue");
         jPanel10.add(jLabel17, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, -1, -1));
 
-        totalActiveServ.setFont(new java.awt.Font("Segoe UI", 1, 25)); // NOI18N
-        jPanel10.add(totalActiveServ, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 50, 100, 40));
+        totalRevenue.setFont(new java.awt.Font("Segoe UI", 1, 25)); // NOI18N
+        jPanel10.add(totalRevenue, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 50, 100, 40));
 
         jLabel29.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel29.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/totalactive.png"))); // NOI18N
+        jLabel29.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Revenue.png"))); // NOI18N
         jPanel10.add(jLabel29, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 30, 70, 60));
 
-        jPanel13.add(jPanel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 330, 270, 110));
+        jPanel13.add(jPanel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 330, 270, 110));
 
         jPanel11.setBackground(new java.awt.Color(255, 235, 150));
         jPanel11.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -390,7 +397,7 @@ public class dashboard extends javax.swing.JFrame {
         jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/totalinactive.png"))); // NOI18N
         jPanel11.add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 30, 70, 60));
 
-        jPanel13.add(jPanel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 330, 270, 110));
+        jPanel13.add(jPanel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 330, 270, 110));
 
         jPanel7.setBackground(new java.awt.Color(255, 235, 150));
         jPanel7.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -423,6 +430,22 @@ public class dashboard extends javax.swing.JFrame {
         jPanel6.add(jLabel26, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 30, 70, 60));
 
         jPanel13.add(jPanel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 180, 270, 110));
+
+        jPanel14.setBackground(new java.awt.Color(255, 235, 150));
+        jPanel14.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jLabel32.setFont(new java.awt.Font("Segoe UI Semibold", 0, 16)); // NOI18N
+        jLabel32.setText("Active Services");
+        jPanel14.add(jLabel32, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, -1, -1));
+
+        totalActiveServ1.setFont(new java.awt.Font("Segoe UI", 1, 25)); // NOI18N
+        jPanel14.add(totalActiveServ1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 50, 100, 40));
+
+        jLabel33.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel33.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/totalactive.png"))); // NOI18N
+        jPanel14.add(jLabel33, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 30, 70, 60));
+
+        jPanel13.add(jPanel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 330, 270, 110));
 
         getContentPane().add(jPanel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 70, 940, 610));
 
@@ -600,6 +623,8 @@ public class dashboard extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel30;
     private javax.swing.JLabel jLabel31;
+    private javax.swing.JLabel jLabel32;
+    private javax.swing.JLabel jLabel33;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
@@ -611,6 +636,7 @@ public class dashboard extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel12;
     private javax.swing.JPanel jPanel13;
+    private javax.swing.JPanel jPanel14;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
@@ -626,10 +652,11 @@ public class dashboard extends javax.swing.JFrame {
     private javax.swing.JPanel nav6;
     private javax.swing.JLabel toatlAccount;
     private javax.swing.JLabel totalActive;
-    private javax.swing.JLabel totalActiveServ;
+    private javax.swing.JLabel totalActiveServ1;
     private javax.swing.JLabel totalIactiveServ;
     private javax.swing.JLabel totalMember;
     private javax.swing.JLabel totalPending;
+    private javax.swing.JLabel totalRevenue;
     private javax.swing.JLabel totalService;
     // End of variables declaration//GEN-END:variables
 }

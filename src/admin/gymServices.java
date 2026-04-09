@@ -32,6 +32,16 @@ public class gymServices extends javax.swing.JFrame {
     }
         
         initComponents();
+        
+        DefaultTableModel model = new DefaultTableModel();
+        model.setColumnIdentifiers(new String[]{
+            "ID", "Trainer Name", "Service Name", "Description", "Price", "Duration", "Status"
+        });
+        servicetable.setModel(model);
+
+        sorter = new javax.swing.table.TableRowSorter<>(model);
+        servicetable.setRowSorter(sorter);
+
         loadServices();      // load DB data after table exists
         
             // === APPLY TABLE DESIGN ===
@@ -54,9 +64,6 @@ public class gymServices extends javax.swing.JFrame {
         
         nav4.setBackground(new java.awt.Color(255, 249, 196)); // Light Yellow
         jLabel3.setForeground(java.awt.Color.BLACK); // Dark text for contrast
-        
-        sorter = new javax.swing.table.TableRowSorter<>(servicetable.getModel());
-        servicetable.setRowSorter(sorter);
         
         jTextField1.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
         @Override
@@ -100,10 +107,8 @@ public class gymServices extends javax.swing.JFrame {
     // ====================== LOAD SERVICES FROM DATABASE ======================
     public void loadServices() {
 
-        DefaultTableModel model = new DefaultTableModel();
-        model.setColumnIdentifiers(new String[]{
-            "ID", "Trainer Name", "Service Name", "Description", "Price", "Duration", "Status"
-        });
+       DefaultTableModel model = (DefaultTableModel) servicetable.getModel();
+        model.setRowCount(0);
 
         String sql = "SELECT gs.service_id, " +
                      "a.U_firstname || ' ' || a.U_lastname AS trainer_name, " +
@@ -139,7 +144,7 @@ public class gymServices extends javax.swing.JFrame {
                 else inactive++;
             }
 
-            servicetable.setModel(model);
+           
 
             Tservise.setText(String.valueOf(total));
             Aservice.setText(String.valueOf(active));
@@ -553,6 +558,19 @@ public class gymServices extends javax.swing.JFrame {
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
             // Open Add Service form
         addServicesAdmin addForm = new addServicesAdmin();
+         addForm.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                loadServices();
+                TableDesign.statusColorByName(servicetable, "Status");
+            }
+
+            @Override
+            public void windowDeactivated(java.awt.event.WindowEvent e) {
+                loadServices();
+                TableDesign.statusColorByName(servicetable, "Status");
+            }
+        });
         addForm.setVisible(true);
        
     }//GEN-LAST:event_jButton2ActionPerformed
@@ -560,7 +578,8 @@ public class gymServices extends javax.swing.JFrame {
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         int selectedRow = servicetable.getSelectedRow();
         if (selectedRow != -1) {
-             int id = (int) servicetable.getValueAt(selectedRow, 0); // get service ID
+             int modelRow = servicetable.convertRowIndexToModel(selectedRow);
+             int id = (int) servicetable.getModel().getValueAt(modelRow, 0); // get service ID
              editServicesAdmin editForm = new editServicesAdmin(id, this); // pass parent
              editForm.setVisible(true);
         } else {
@@ -614,7 +633,8 @@ public class gymServices extends javax.swing.JFrame {
     }
 
     // Get ID from the first column (index 0)
-    String id = servicetable.getValueAt(selectedRow, 0).toString();
+    int modelRow = servicetable.convertRowIndexToModel(selectedRow);
+    String id = servicetable.getModel().getValueAt(modelRow, 0).toString();
 
     int confirm = javax.swing.JOptionPane.showConfirmDialog(
             this, 

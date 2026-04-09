@@ -607,4 +607,18 @@ public String getCount(String query) {
     }
     return "0";
 }
+
+// ================= GET AMOUNT HELPER =================
+public String getAmount(String query) {
+    try (Connection conn = connectDB();
+         PreparedStatement pst = conn.prepareStatement(query);
+         ResultSet rs = pst.executeQuery()) {
+        if (rs.next()) {
+            return String.format("%.2f", rs.getDouble(1));
+        }
+    } catch (SQLException e) {
+        System.out.println("Error getting amount: " + e.getMessage());
+    }
+    return "0.00";
+}
 }
